@@ -38,16 +38,18 @@ production visitor sees only **minified, bundled, mangled** JavaScript — one b
 `index-<hash>.js`, not your tidy file tree.
 
 ### 1c. What minification does and does not buy you
-Minification (on by default; now stated explicitly as `minify: 'esbuild'`)
-renames locals, strips comments and whitespace, and inlines things. It makes the
-code **annoying to lift and reuse** — variables become `a`, `t`, `e`; structure
-is flattened. That's *friction*, not protection. A motivated reader with time
-can still understand it. Treat minification as a speed bump, not a wall.
+Minification (now `minify: 'terser'`) renames locals *and* top-level names,
+strips comments and whitespace, runs multiple compress passes, drops
+`console`/`debugger` calls, and inlines things. It makes the code **annoying to
+lift and reuse** — variables become `a`, `t`, `e`; structure is flattened.
+That's *friction*, not protection. A motivated reader with time can still
+understand it. Treat minification as a speed bump, not a wall.
 
-> Optional, not enabled: `minify: 'terser'` with aggressive `mangle`/`compress`
-> obfuscates a bit more, at the cost of a larger toolchain and slightly bigger
-> output. Not worth it here — the marginal obfuscation doesn't change the
-> fundamental fact that the code runs on the client.
+> We use `minify: 'terser'` with aggressive `mangle.toplevel`/`compress` for a
+> bit more obfuscation than the default esbuild minifier, at the cost of a
+> slightly larger toolchain. It does **not** change the fundamental fact that
+> the code runs on the client, nor does it hide the prerendered page text, which
+> is plain readable HTML by design (§3).
 
 ---
 
@@ -100,7 +102,9 @@ These are real improvements that don't harm users:
 
 1. **No production source maps** — `build.sourcemap: false`. Stops original
    source/filename reconstruction in the deployed build.
-2. **Explicit minification** — `minify: 'esbuild'`. Casual-copy friction.
+2. **Aggressive minification** — `minify: 'terser'` with top-level mangling,
+   multi-pass compression, and `drop_console`/`drop_debugger`. Casual-copy
+   friction (a speed bump, not protection).
 3. **Security headers** (host-enforced) in `vercel.json`:
    - `X-Content-Type-Options: nosniff` — no MIME sniffing.
    - `Referrer-Policy: strict-origin-when-cross-origin` — less referrer leakage.
