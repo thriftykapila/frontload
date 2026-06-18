@@ -4,18 +4,18 @@
 
 :root {
   /* Tailwind palette as RGB triples — dark (default) */
-  --c-bg: 20 18 13; --c-bg2: 27 24 18; --c-bg3: 35 31 23; --c-bg4: 44 39 29;
-  --c-ink: 236 230 216; --c-inksoft: 189 180 162; --c-inkfaint: 139 130 112;
-  --c-amber: 255 176 0; --c-amber2: 255 122 24; --c-teal: 79 209 197; --c-tealdeep: 39 179 166;
-  --c-rose: 255 107 107; --c-violet: 183 148 246; --c-green: 154 230 110;
-  --c-line: 44 41 33; --c-codebg: 14 13 9; --c-code: 255 212 121;
+  --c-bg: 24 22 16; --c-bg2: 31 28 21; --c-bg3: 39 35 26; --c-bg4: 48 43 32;
+  --c-ink: 221 215 201; --c-inksoft: 189 180 162; --c-inkfaint: 153 144 125;
+  --c-amber: 234 179 71; --c-amber2: 230 138 66; --c-teal: 79 209 197; --c-tealdeep: 39 179 166;
+  --c-rose: 236 128 128; --c-violet: 183 148 246; --c-green: 150 205 124;
+  --c-line: 50 46 37; --c-codebg: 16 14 10; --c-code: 245 205 130;
   color-scheme: dark;
 }
 
 :root[data-theme='light'] {
   --c-bg: 245 242 235; --c-bg2: 255 254 250; --c-bg3: 240 237 229; --c-bg4: 231 227 216;
   --c-ink: 39 35 29; --c-inksoft: 92 86 73; --c-inkfaint: 132 124 106;
-  --c-amber: 181 116 10; --c-amber2: 199 86 10; --c-teal: 13 140 129; --c-tealdeep: 11 122 112;
+  --c-amber: 140 86 6; --c-amber2: 165 72 8; --c-teal: 13 140 129; --c-tealdeep: 11 122 112;
   --c-rose: 209 58 58; --c-violet: 120 80 210; --c-green: 60 150 44;
   --c-line: 222 217 206; --c-codebg: 243 240 232; --c-code: 140 84 0;
   color-scheme: light;
@@ -34,18 +34,18 @@
    two-attribute light selector outranks both the base light vars and the
    single-attribute dark accent rule, so dark+light both resolve correctly.
    'amber' needs no rule — it is the base. */
-:root[data-accent='blue']    { --c-amber: 96 165 250;  --c-amber2: 59 130 246; }
-:root[data-theme='light'][data-accent='blue']    { --c-amber: 37 99 235;  --c-amber2: 29 78 216; }
-:root[data-accent='green']   { --c-amber: 74 222 128;  --c-amber2: 34 197 94; }
-:root[data-theme='light'][data-accent='green']   { --c-amber: 22 163 74;  --c-amber2: 21 128 61; }
-:root[data-accent='purple']  { --c-amber: 192 132 252; --c-amber2: 168 85 247; }
-:root[data-theme='light'][data-accent='purple']  { --c-amber: 147 51 234; --c-amber2: 126 34 206; }
-:root[data-accent='red']     { --c-amber: 248 113 113; --c-amber2: 239 68 68; }
-:root[data-theme='light'][data-accent='red']     { --c-amber: 220 38 38;  --c-amber2: 185 28 28; }
-:root[data-accent='cyan']    { --c-amber: 34 211 238;  --c-amber2: 6 182 212; }
-:root[data-theme='light'][data-accent='cyan']    { --c-amber: 8 145 178;  --c-amber2: 14 116 144; }
-:root[data-accent='pink']    { --c-amber: 232 121 249; --c-amber2: 217 70 239; }
-:root[data-theme='light'][data-accent='pink']    { --c-amber: 192 38 211; --c-amber2: 162 28 175; }
+:root[data-accent='blue']    { --c-amber: 110 162 235; --c-amber2: 76 132 210; }
+:root[data-theme='light'][data-accent='blue']    { --c-amber: 33 92 220;  --c-amber2: 28 74 190; }
+:root[data-accent='cyan']    { --c-amber: 90 198 214;  --c-amber2: 48 165 185; }
+:root[data-theme='light'][data-accent='cyan']    { --c-amber: 6 112 136;  --c-amber2: 10 96 116; }
+:root[data-accent='green']   { --c-amber: 120 200 140; --c-amber2: 80 175 112; }
+:root[data-theme='light'][data-accent='green']   { --c-amber: 16 120 66;  --c-amber2: 14 102 56; }
+:root[data-accent='purple']  { --c-amber: 188 150 240; --c-amber2: 160 110 222; }
+:root[data-theme='light'][data-accent='purple']  { --c-amber: 140 70 220; --c-amber2: 118 50 192; }
+:root[data-accent='pink']    { --c-amber: 224 140 236; --c-amber2: 205 100 222; }
+:root[data-theme='light'][data-accent='pink']    { --c-amber: 168 46 184; --c-amber2: 148 38 162; }
+:root[data-accent='red']     { --c-amber: 235 120 120; --c-amber2: 220 92 92; }
+:root[data-theme='light'][data-accent='red']     { --c-amber: 200 55 55;  --c-amber2: 175 44 44; }
 
 html, body, #root { height: 100%; }
 

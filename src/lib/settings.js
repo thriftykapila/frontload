@@ -15,13 +15,13 @@ export const DEFAULTS = {
 // Accent themes. `id` matches a [data-accent] rule in index.css; `swatch` is the
 // dot shown in the picker (so it reads regardless of the active accent / mode).
 export const ACCENTS = [
-  { id: 'amber', label: 'Amber', swatch: '#FFB000' },
-  { id: 'blue', label: 'Deep Blue', swatch: '#3B82F6' },
-  { id: 'cyan', label: 'Lagoon', swatch: '#22D3EE' },
-  { id: 'green', label: 'Emerald', swatch: '#22C55E' },
-  { id: 'purple', label: 'Amethyst', swatch: '#A855F7' },
-  { id: 'pink', label: 'Fuchsia', swatch: '#E879F9' },
-  { id: 'red', label: 'Crimson', swatch: '#EF4444' },
+  { id: 'amber', label: 'Amber', swatch: '#EAB347' },
+  { id: 'blue', label: 'Deep Blue', swatch: '#6EA2EB' },
+  { id: 'cyan', label: 'Lagoon', swatch: '#5AC6D6' },
+  { id: 'green', label: 'Emerald', swatch: '#78C88C' },
+  { id: 'purple', label: 'Amethyst', swatch: '#BC96F0' },
+  { id: 'pink', label: 'Fuchsia', swatch: '#E08CEC' },
+  { id: 'red', label: 'Crimson', swatch: '#EB7878' },
 ];
 const ACCENT_IDS = new Set(ACCENTS.map((a) => a.id));
 
