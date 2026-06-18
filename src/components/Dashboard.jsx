@@ -3,6 +3,7 @@ import { useProgress, titleOfPractice } from '../context/ProgressContext.jsx';
 import { readProfile, LEVELS } from '../lib/profile.js';
 import { companies } from '../data/companies.js';
 import Flame, { milestoneProgress } from './Flame.jsx';
+import SkillRadar from './SkillRadar.jsx';
 
 // Personalised home. Pulls everything from on-device progress + the onboarding
 // profile: a greeting, the question to resume, today's review, the current
@@ -25,10 +26,10 @@ export default function Dashboard({ goToPractice, onNavigate }) {
   }, [practice]);
 
   const recs = useMemo(() => progress.getRecommendations().slice(0, 4), [progress]);
-  const weak = useMemo(() => {
-    const r = progress.getReadiness();
-    return r.domains.filter((d) => d.label !== 'Solid').sort((a, b) => a.score - b.score)[0] || null;
-  }, [progress]);
+  const readiness = useMemo(() => progress.getReadiness(), [progress]);
+  const weak = useMemo(() => readiness.domains.filter((d) => d.label !== 'Solid').sort((a, b) => a.score - b.score)[0] || null, [readiness]);
+  const strong = useMemo(() => readiness.domains.filter((d) => d.seen > 0).sort((a, b) => b.score - a.score)[0] || null, [readiness]);
+  const hasSkillData = readiness.domains.some((d) => d.seen > 0);
 
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -139,6 +140,45 @@ export default function Dashboard({ goToPractice, onNavigate }) {
             </ul>
           ) : (
             <p className="text-sm text-inkfaint">Practice a few questions and tailored recommendations will appear here.</p>
+          )}
+        </Card>
+      </div>
+
+      {/* Skill map */}
+      <div className="mt-4">
+        <Card>
+          <div className="mb-2 font-mono text-[11px] uppercase tracking-wide text-teal">Skill map</div>
+          {hasSkillData ? (
+            <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
+              <div className="w-full max-w-[300px] shrink-0">
+                <SkillRadar domains={readiness.domains} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display text-4xl font-semibold text-ink">{readiness.overall}%</span>
+                  <span className="text-sm text-inksoft">overall readiness</span>
+                </div>
+                <p className="mt-1 text-xs text-inkfaint">Coverage × strength across your practised domains. The further each spoke reaches, the more solid that area.</p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {strong && (
+                    <div className="rounded-lg border border-line bg-bg3 px-3 py-2">
+                      <div className="font-mono text-[10px] uppercase tracking-wide text-teal">Strongest</div>
+                      <div className="mt-0.5 truncate text-sm font-medium text-ink">{strong.domain}</div>
+                      <div className="text-[11px] text-inkfaint">{strong.label} · {strong.score}%</div>
+                    </div>
+                  )}
+                  {weak && (
+                    <button onClick={() => weak.anchor ? onNavigate({ type: 'learn', anchor: weak.anchor }) : onNavigate({ type: 'view', view: 'browse' })} className="rounded-lg border border-line bg-bg3 px-3 py-2 text-left transition hover:border-amber/40 hover:bg-bg4">
+                      <div className="font-mono text-[10px] uppercase tracking-wide text-rose">Needs work</div>
+                      <div className="mt-0.5 truncate text-sm font-medium text-ink">{weak.domain}</div>
+                      <div className="text-[11px] text-inkfaint">{weak.label} · {weak.score}% — study →</div>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-inkfaint">Solve and review questions across a few domains and your skill map will take shape here — a spoke for each area, reaching further as you get solid.</p>
           )}
         </Card>
       </div>

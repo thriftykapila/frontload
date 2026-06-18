@@ -123,9 +123,9 @@ export default function Browse({ goToPractice }) {
             className="w-full rounded-xl border border-line bg-bg2 py-2.5 pl-9 pr-3 text-sm text-ink outline-none placeholder:text-inkfaint focus:border-amber/50"
           />
         </div>
-        <label className="flex items-center gap-2 rounded-xl border border-line bg-bg2 px-3 py-2.5 text-sm text-inksoft">
+        <label className="flex shrink-0 items-center gap-2 text-sm text-inksoft">
           <span className="font-mono text-[11px] uppercase tracking-wide text-inkfaint">Sort</span>
-          <SearchableSelect value={sort} onChange={setSort} options={SORTS.map(([v, l]) => ({ value: v, label: l }))} ariaLabel="Sort questions" className="min-w-[10rem]" />
+          <SearchableSelect value={sort} onChange={setSort} options={SORTS.map(([v, l]) => ({ value: v, label: l }))} ariaLabel="Sort questions" className="min-w-[9rem]" buttonClassName="rounded-lg py-1.5 bg-bg2" />
         </label>
         <button
           onClick={() => setRailOpen(true)}
