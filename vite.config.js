@@ -42,5 +42,10 @@ export default defineConfig({
       },
     },
     chunkSizeWarningLimit: 900,
+    // Skip Vite's gzip-size reporting: it re-compresses every chunk just to
+    // print a console table, which slows the build. Our own performance budget
+    // (scripts/check-bundle-size.mjs) gzips the output independently, so we lose
+    // nothing by turning this off.
+    reportCompressedSize: false,
   },
 });

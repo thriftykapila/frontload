@@ -15,6 +15,8 @@
     "size": "node scripts/check-bundle-size.mjs",
     "seo:check": "node scripts/seo-check.mjs",
     "verify": "eslint src && vitest run && npm run build && node scripts/check-bundle-size.mjs",
+    "cf:check": "node scripts/cf-tune.mjs --check",
+    "cf:tune": "node scripts/cf-tune.mjs --apply",
     "test:setup": "npm i -D @eslint/js@9.17.0 eslint@9.17.0 eslint-plugin-react@7.37.5 eslint-plugin-react-hooks@5.1.0 globals@14.0.0 jsdom@25.0.1 vitest@2.1.8"
   },
   "dependencies": {

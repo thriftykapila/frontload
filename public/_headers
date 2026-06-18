@@ -18,3 +18,13 @@
 # old shell. Always revalidate.
 /sw.js
   Cache-Control: no-cache
+
+# Unhashed static media (favicons, logos, social image). Filenames are stable
+# across deploys and the art rarely changes, so a one-day browser cache is safe.
+# The more specific /assets/* rule above still wins for hashed build output.
+/*.png
+  Cache-Control: public, max-age=86400
+/*.svg
+  Cache-Control: public, max-age=86400
+/*.ico
+  Cache-Control: public, max-age=86400

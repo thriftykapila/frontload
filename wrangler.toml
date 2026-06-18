@@ -1,0 +1,13 @@
+# Cloudflare Pages configuration — free tier.
+#
+# Read by `wrangler pages deploy` and by the Pages CI when present. It pins the
+# build output directory so the project config lives in the repo instead of only
+# in the dashboard. There is no build-command field for Pages here — set that in
+# the Pages dashboard (or CI) to:  npm run build
+#
+# `name` must match your Pages project name (lowercase, digits, hyphens).
+name = "frontendpass"
+pages_build_output_dir = "dist"
+
+# Only used if you later add Pages Functions; harmless for a pure static SPA.
+compatibility_date = "2026-06-19"
