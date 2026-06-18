@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { articles, articleCategories, articleBySlug } from '../data/articles.js';
 import { applyHead, resetHead, ORIGIN } from '../lib/seo.js';
-import { useToast } from '../context/ToastContext.jsx';
+import ShareBar from './ui/ShareBar.jsx';
 
 const CAT_LABEL = Object.fromEntries(articleCategories.map((c) => [c.id, c.label]));
 
@@ -44,7 +44,6 @@ function Block({ b, onGoToLearn, onGoToPractice }) {
 }
 
 function ArticleView({ slug, onOpen, onBack, onGoToLearn, onGoToPractice }) {
-  const toast = useToast();
   const a = articleBySlug[slug];
 
   useEffect(() => {
@@ -82,18 +81,6 @@ function ArticleView({ slug, onOpen, onBack, onGoToLearn, onGoToPractice }) {
   if (!a) return null;
   const url = ORIGIN + '/articles/' + a.slug;
 
-  async function share() {
-    try {
-      if (navigator.share) { await navigator.share({ title: a.title, text: a.dek, url }); return; }
-    } catch (e) { /* fall through to copy */ }
-    try {
-      await navigator.clipboard.writeText(url);
-      toast('Article link copied', 'success');
-    } catch (e) {
-      toast('Copy failed — your browser blocked clipboard access', 'error');
-    }
-  }
-
   const related = articles.filter((x) => x.category === a.category && x.slug !== a.slug).slice(0, 3);
 
   return (
@@ -109,15 +96,17 @@ function ArticleView({ slug, onOpen, onBack, onGoToLearn, onGoToPractice }) {
       </div>
       <h1 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">{a.title}</h1>
       <p className="mt-3 text-lg leading-relaxed text-inksoft">{a.dek}</p>
-      <div className="mt-4 mb-6 flex items-center gap-3 border-y border-line py-3">
-        <button onClick={share} className="inline-flex items-center gap-2 rounded-lg border border-line bg-bg2 px-3 py-1.5 text-sm text-inksoft transition hover:text-ink">
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          Share
-        </button>
+      <div className="mt-4 mb-6 border-y border-line py-3">
+        <ShareBar compact url={url} title={a.title} summary={a.dek} label={'Share this article'} />
       </div>
 
       <div className="text-[15px]">
         {a.blocks.map((b, i) => <Block key={i} b={b} onGoToLearn={onGoToLearn} onGoToPractice={onGoToPractice} />)}
+      </div>
+
+      <div className="mt-10">
+        <ShareBar url={url} title={a.title} summary={a.dek} label={'Share this article'}
+          description={'Know someone prepping for frontend interviews? Pass it on.'} />
       </div>
 
       {related.length > 0 && (

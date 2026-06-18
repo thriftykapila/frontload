@@ -7,7 +7,7 @@ describe('searchIndex', () => {
     for (const e of searchIndex) {
       const ok = (e.type === 'learn' && e.anchor) || (e.type === 'practice' && e.mode) ||
         (e.type === 'view' && e.view) || (e.type === 'roadmap') || (e.type === 'resource' && e.url) ||
-        (e.type === 'lesson' && e.slug);
+        (e.type === 'lesson' && e.slug) || (e.type === 'glossary' && e.slug);
       expect(ok, JSON.stringify(e)).toBeTruthy();
     }
   });

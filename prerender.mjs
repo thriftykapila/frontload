@@ -747,6 +747,68 @@ async function run() {
     });
   }
 
+  // ---- Glossary: index + every term (DefinedTerm / DefinedTermSet schema) ----
+  const glmod = await import('file://' + path.resolve('src/data/glossary.js'));
+  const glTerms = glmod.glossary;
+  const glByLetter = glmod.glossaryByLetter();
+  // Glossary supports live cssdemo/reactdemo blocks; for the static HTML we emit
+  // their code so crawlers see it (the live iframe layers on at hydration).
+  const glossaryBlocksToHtml = (blocks) => blocks.map((b) => {
+    if (b.t === 'cssdemo') return (b.html ? '<pre><code>' + esc(b.html) + '</code></pre>' : '') + (b.css ? '<pre><code>' + esc(b.css) + '</code></pre>' : '');
+    if (b.t === 'reactdemo') return b.jsx ? '<pre><code>' + esc(b.jsx) + '</code></pre>' : '';
+    return reactBlocksToHtml([b]);
+  }).join('\n');
+
+  pages.push({
+    out: 'glossary/index.html',
+    title: 'Glossary — frontend terms & concepts',
+    description: 'An A–Z glossary of ' + glTerms.length + ' senior frontend terms — concepts, syntax, patterns and conventions, each with a definition, example, use cases and practice.',
+    canonical: ORIGIN + '/glossary',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'DefinedTermSet',
+      name: 'Frontload Glossary',
+      description: 'Senior frontend terms, concepts, patterns and conventions.',
+      hasDefinedTerm: glTerms.map((t) => ({ '@type': 'DefinedTerm', name: t.term, url: ORIGIN + '/glossary/' + t.slug })),
+    },
+    body: shell('Glossary', '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <span>Glossary</span></nav>' +
+      '<h1>Glossary</h1><p>' + glTerms.length + ' frontend terms, concepts and patterns — each its own page.</p>' +
+      glByLetter.map((g) => '<section><h2>' + esc(g.letter) + '</h2><ul>' +
+        g.entries.map((t) => '<li><a href="/glossary/' + t.slug + '">' + esc(t.term) + '</a> — ' + esc(t.short) + '</li>').join('') +
+        '</ul></section>').join('')),
+  });
+
+  for (let gi = 0; gi < glTerms.length; gi++) {
+    const t = glTerms[gi];
+    const prev = gi > 0 ? glTerms[gi - 1] : null;
+    const next = gi < glTerms.length - 1 ? glTerms[gi + 1] : null;
+    const nav = '<nav aria-label="Pager">' +
+      (prev ? '<a href="/glossary/' + prev.slug + '">← ' + esc(prev.term) + '</a> ' : '') +
+      (next ? '<a href="/glossary/' + next.slug + '">' + esc(next.term) + ' →</a>' : '') + '</nav>';
+    const seeHtml = (t.see || []).length
+      ? '<p><strong>See also:</strong> ' + t.see.map((s) => { const x = glmod.glossaryBySlug[s]; return x ? '<a href="/glossary/' + x.slug + '">' + esc(x.term) + '</a>' : null; }).filter(Boolean).join(', ') + '</p>'
+      : '';
+    const meta = esc(t.categories.join(' · ')) + (t.aliases && t.aliases.length ? ' · also: ' + esc(t.aliases.join(', ')) : '');
+    const body = shell(t.term, '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/glossary">Glossary</a> › <span>' + esc(t.term) + '</span></nav>' +
+      '<article><h1>' + esc(t.term) + '</h1><p><em>' + meta + '</em></p>' + glossaryBlocksToHtml(t.blocks) + seeHtml + '</article>' + nav);
+    pages.push({
+      out: 'glossary/' + t.slug + '/index.html',
+      title: t.term + ' — Glossary',
+      description: t.short,
+      canonical: ORIGIN + '/glossary/' + t.slug,
+      ogType: 'article',
+      jsonLd: [
+        { '@context': 'https://schema.org', '@type': 'DefinedTerm', name: t.term, description: t.short, inDefinedTermSet: ORIGIN + '/glossary', url: ORIGIN + '/glossary/' + t.slug },
+        breadcrumb([
+          { name: 'Home', url: ORIGIN + '/' },
+          { name: 'Glossary', url: ORIGIN + '/glossary' },
+          { name: t.term, url: ORIGIN + '/glossary/' + t.slug },
+        ]),
+      ],
+      body,
+    });
+  }
+
   let written = 0;
   for (const p of pages) {
     let headHtml = headTags({ title: p.title, description: p.description, canonical: p.canonical, jsonLd: p.jsonLd, ogType: p.ogType });

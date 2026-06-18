@@ -108,7 +108,7 @@ export default function Roadmap({ onGoToPractice, onOpenGuide }) {
                   {st.pct === 100 && <span className="text-[8px] font-bold text-bg">✓</span>}
                 </span>
                 <div className="overflow-hidden rounded-2xl border border-line bg-bg2">
-                  <button onClick={() => setOpen((o) => ({ ...o, [ph.id]: !o[ph.id] }))} className="flex w-full items-start gap-3 p-4 text-left">
+                  <button onClick={() => setOpen((o) => ({ ...o, [ph.id]: !o[ph.id] }))} aria-expanded={isOpen} className="flex w-full items-start gap-3 p-4 text-left">
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <span className="font-display text-lg font-semibold text-ink">{pi + 1}. {ph.title}</span>
@@ -119,7 +119,7 @@ export default function Roadmap({ onGoToPractice, onOpenGuide }) {
                     <span className="flex shrink-0 flex-col items-end gap-1">
                       <span className="text-[11px] text-inkfaint">{st.dn}/{st.n}</span>
                       <span className="h-1.5 w-16 overflow-hidden rounded-full bg-bg4"><span className="block h-full rounded-full bg-amber" style={{ width: st.pct + '%' }} /></span>
-                      <span className="text-inkfaint">{isOpen ? '▾' : '▸'}</span>
+                      <span aria-hidden="true" className="text-inkfaint">{isOpen ? '▾' : '▸'}</span>
                     </span>
                   </button>
 
@@ -135,8 +135,9 @@ export default function Roadmap({ onGoToPractice, onOpenGuide }) {
                             {ch.topics.map((t) => (
                               <li key={t.id} id={'rm-topic-' + t.id} className={'scroll-mt-24 rounded-xl border bg-bg3/40 p-3 transition-colors ' + (flashId === t.id ? 'border-amber ring-2 ring-amber/50' : 'border-line')}>
                                 <div className="flex items-start gap-3">
-                                  <button onClick={() => toggle(t.id)} aria-pressed={!!done[t.id]}
-                                    className={'mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border text-[11px] transition ' + (done[t.id] ? 'border-green bg-green/20 text-green' : 'border-line text-transparent hover:border-amber/60')}>✓</button>
+                                  <button onClick={() => toggle(t.id)} role="checkbox" aria-checked={!!done[t.id]}
+                                    aria-label={(done[t.id] ? 'Mark as not done: ' : 'Mark as done: ') + t.t}
+                                    className={'mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border text-[11px] transition ' + (done[t.id] ? 'border-green bg-green/20 text-green' : 'border-line text-transparent hover:border-amber/60')}><span aria-hidden="true">✓</span></button>
                                   <div className="min-w-0 flex-1">
                                     <div className={'text-sm font-medium ' + (done[t.id] ? 'text-inkfaint line-through' : 'text-ink')}>{t.t}</div>
                                     <ul className="mt-1 space-y-0.5">
@@ -157,9 +158,9 @@ export default function Roadmap({ onGoToPractice, onOpenGuide }) {
                                       </div>
                                     )}
                                     <div className="mt-2 flex flex-wrap gap-1.5">
-                                      {t.learn && <button onClick={() => study(t)} className="rounded-md border border-teal/40 bg-teal/10 px-2 py-0.5 text-[11px] text-teal transition hover:bg-teal/20">Study ↗</button>}
-                                      {t.do && <button onClick={() => practice(t)} className="rounded-md border border-amber/40 bg-amber/10 px-2 py-0.5 text-[11px] text-amber transition hover:bg-amber/20">Practice · {MODE_LABEL[t.do.mode] || t.do.mode} →</button>}
-                                      {t.viz && <button onClick={() => setVizOpen((v) => ({ ...v, [t.id]: !v[t.id] }))} className="rounded-md border border-violet/40 bg-violet/10 px-2 py-0.5 text-[11px] text-violet transition hover:bg-violet/20">{vizOpen[t.id] ? 'Hide diagram' : 'Visualize ◆'}</button>}
+                                      {t.learn && <button onClick={() => study(t)} aria-label={'Study: ' + t.t} className="rounded-md border border-teal/40 bg-teal/10 px-2 py-0.5 text-[11px] text-teal transition hover:bg-teal/20">Study <span aria-hidden="true">↗</span></button>}
+                                      {t.do && <button onClick={() => practice(t)} aria-label={'Practice ' + t.t + ' · ' + (MODE_LABEL[t.do.mode] || t.do.mode)} className="rounded-md border border-amber/40 bg-amber/10 px-2 py-0.5 text-[11px] text-amber transition hover:bg-amber/20">Practice · {MODE_LABEL[t.do.mode] || t.do.mode} <span aria-hidden="true">→</span></button>}
+                                      {t.viz && <button onClick={() => setVizOpen((v) => ({ ...v, [t.id]: !v[t.id] }))} aria-expanded={!!vizOpen[t.id]} className="rounded-md border border-violet/40 bg-violet/10 px-2 py-0.5 text-[11px] text-violet transition hover:bg-violet/20">{vizOpen[t.id] ? 'Hide diagram' : <>Visualize <span aria-hidden="true">◆</span></>}</button>}
                                     </div>
                                     {t.viz && vizOpen[t.id] && <div className="mt-2"><RoadmapViz id={t.viz} caption /></div>}
                                   </div>
@@ -195,10 +196,11 @@ export default function Roadmap({ onGoToPractice, onOpenGuide }) {
                   <ul className="space-y-1.5">
                     {ph.chapters.flatMap((c) => c.topics).map((t) => (
                       <li key={t.id} className="flex items-center gap-2 rounded-lg border border-line bg-bg3/40 px-2.5 py-1.5">
-                        <button onClick={() => toggle(t.id)} aria-pressed={!!done[t.id]}
-                          className={'grid h-4 w-4 shrink-0 place-items-center rounded border text-[9px] transition ' + (done[t.id] ? 'border-green bg-green/20 text-green' : 'border-line text-transparent hover:border-amber/60')}>✓</button>
+                        <button onClick={() => toggle(t.id)} role="checkbox" aria-checked={!!done[t.id]}
+                          aria-label={(done[t.id] ? 'Mark as not done: ' : 'Mark as done: ') + t.t}
+                          className={'grid h-4 w-4 shrink-0 place-items-center rounded border text-[9px] transition ' + (done[t.id] ? 'border-green bg-green/20 text-green' : 'border-line text-transparent hover:border-amber/60')}><span aria-hidden="true">✓</span></button>
                         <span className={'min-w-0 flex-1 truncate text-[12px] ' + (done[t.id] ? 'text-inkfaint line-through' : 'text-ink')} title={t.t}>{t.t}</span>
-                        {t.do && <button onClick={() => practice(t)} title={'Practice · ' + (MODE_LABEL[t.do.mode] || t.do.mode)} className="shrink-0 text-[11px] text-amber hover:text-amber2">→</button>}
+                        {t.do && <button onClick={() => practice(t)} title={'Practice · ' + (MODE_LABEL[t.do.mode] || t.do.mode)} aria-label={'Practice ' + t.t + ' · ' + (MODE_LABEL[t.do.mode] || t.do.mode)} className="shrink-0 text-[11px] text-amber hover:text-amber2"><span aria-hidden="true">→</span></button>}
                       </li>
                     ))}
                   </ul>
@@ -377,8 +379,8 @@ function KnowledgeGraph({ done, onNode }) {
               <button key={n.id} onClick={() => onNode(n)}
                 className="absolute flex items-center justify-center rounded-lg border bg-bg2 px-2 text-center text-[11.5px] font-medium leading-tight text-ink shadow-sm transition hover:bg-bg3"
                 style={{ left: p.x, top: p.y, width: NODE_W, height: NODE_H, borderColor: c, borderLeftWidth: 4 }}
-                title={n.label}>
-                {isDone && <span className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-green text-[9px] font-bold text-bg">✓</span>}
+                title={n.label} aria-label={n.label + (isDone ? ' (completed)' : '')}>
+                {isDone && <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-green text-[9px] font-bold text-bg">✓</span>}
                 <span className="truncate">{n.label}</span>
               </button>
             );

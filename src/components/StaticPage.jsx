@@ -81,7 +81,7 @@ export function Footer({ onNavigate }) {
           <img src="/favicon.svg" alt="" width="18" height="18" className="rounded" />
           <div className="leading-tight">
             <span className="block">Frontload · {year}</span>
-            <span className="block font-mono text-[11px] text-inkfaint/70">Version 1.1</span>
+            <span className="block font-mono text-[11px] text-inkfaint/70">Version 1.2</span>
           </div>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">

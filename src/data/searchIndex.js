@@ -12,6 +12,7 @@ import { tradeoffs } from './tradeoffs.js';
 import { perfScenarios } from './perfLab.js';
 import { resources } from './resources.js';
 import { lessons } from './lessons.js';
+import { glossary } from './glossary.js';
 import { fuzzyScore } from '../lib/fuzzy.js';
 
 // Learn concepts → regular-guide section anchors (with search aliases).
@@ -84,6 +85,10 @@ function build() {
 
   lessons.forEach((l) =>
     push({ key: 'lesson:' + l.slug, type: 'lesson', slug: l.slug, group: 'JS Tutorial', groupRank: 0, title: l.title, sub: 'Lesson · ' + l.chapter, kw: 'tutorial lesson ' + l.part + ' ' + l.chapter + ' ' + (l.summary || '') })
+  );
+
+  glossary.forEach((g) =>
+    push({ key: 'glossary:' + g.slug, type: 'glossary', slug: g.slug, group: 'Glossary', groupRank: 1, title: g.term, sub: g.short, kw: 'glossary definition ' + (g.categories || []).join(' ') + ' ' + (g.aliases || []).join(' ') })
   );
 
   return idx;

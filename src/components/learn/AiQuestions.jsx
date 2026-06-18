@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { useRovingTabs } from '../../lib/a11y.js';
 import { ReactBlock } from './ReactQuestions.jsx';
 import { VIEW_ICON } from './viewIcons.jsx';
+import ShareBar from '../ui/ShareBar.jsx';
+import { ORIGIN } from '../../lib/seo.js';
+import { pathFor } from '../../lib/router.js';
 import {
   aiThemesWithQuestions, aiQuestionBySlug, adjacentAiQuestions,
   aiQuestionCount, isAiAuthored,
@@ -233,6 +236,11 @@ export function AiQuestionReader({ slug, onOpen, onPractice }) {
 
       <div className="mt-6">
         {q.blocks.map((b, i) => <ReactBlock key={i} b={b} onPractice={onPractice} />)}
+      </div>
+
+      <div className="mt-8">
+        <ShareBar url={ORIGIN + pathFor({ type: 'aiq', slug: q.slug })} title={q.title} summary={q.tagline}
+          label={'Share this question'} description={'Found this useful? Share it with someone prepping for AI frontend interviews.'} />
       </div>
 
       <nav aria-label="Pager" className="mt-10 flex items-stretch justify-between gap-3 border-t border-line pt-5">

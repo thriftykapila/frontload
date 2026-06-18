@@ -32,6 +32,7 @@ const Articles = lazyWithRetry(() => import('./components/Articles.jsx'));
 const JsTutorial = lazyWithRetry(() => import('./components/learn/JsTutorial.jsx'));
 const AiHub = lazyWithRetry(() => import('./components/learn/AiHub.jsx'));
 const ContentLibrary = lazyWithRetry(() => import('./components/ContentLibrary.jsx'));
+const Glossary = lazyWithRetry(() => import('./components/Glossary.jsx'));
 const StaticPage = lazyWithRetry(() => import('./components/StaticPage.jsx'));
 
 export default function App() {
@@ -55,6 +56,7 @@ export default function App() {
   const [aiSection, setAiSection] = useState('lessons');
   const [jsQSlug, setJsQSlug] = useState(null);
   const [jsSection, setJsSection] = useState('lessons');
+  const [glossarySlug, setGlossarySlug] = useState(null);
   const [tutorialTab, setTutorialTab] = useState('js');
   const [libRoute, setLibRoute] = useState({ type: 'library' });
   const [moreOpen, setMoreOpen] = useState(false);
@@ -73,6 +75,7 @@ export default function App() {
     else if (t.type === 'aihub') { setView('aihub'); }
     else if (t.type === 'aiq') { setView('lessons'); setAiSlug(t.slug || null); setLessonSlug(null); setReactSlug(null); setReactLessonSlug(null); setTutorialTab('ai'); setAiSection('questions'); }
     else if (t.type === 'ailesson') { setView('lessons'); setAiLessonSlug(t.slug || null); setLessonSlug(null); setReactSlug(null); setReactLessonSlug(null); setTutorialTab('ai'); setAiSection('lessons'); }
+    else if (t.type === 'glossary') { setView('glossary'); setGlossarySlug(t.slug || null); }
     else if (t.type === 'library') { setView('library'); setLibRoute({ type: 'library' }); }
     else if (t.type === 'content') { setView('library'); setLibRoute({ type: 'content', prefix: t.prefix, slug: t.slug || null }); }
     else if (t.type === 'roadmap') { setView('learn'); window.dispatchEvent(new CustomEvent('ffm:learn-roadmap')); }
@@ -133,7 +136,7 @@ export default function App() {
 
   // announce navigation to screen readers (SPA route changes are otherwise silent)
   useEffect(() => {
-    const LABELS = { learn: 'Learn', dashboard: 'Dashboard', practice: 'Practice', browse: 'Browse questions', plan: 'Plan', companies: 'Company focus', resources: 'Resources', articles: 'Articles', lessons: 'Tutorials', aihub: 'AI Frontend Engineer', library: 'Library', settings: 'Settings', about: 'About', contact: 'Contact', privacy: 'Privacy' };
+    const LABELS = { learn: 'Learn', dashboard: 'Dashboard', practice: 'Practice', browse: 'Browse questions', plan: 'Plan', companies: 'Company focus', resources: 'Resources', articles: 'Articles', lessons: 'Tutorials', aihub: 'AI Frontend Engineer', glossary: 'Glossary', library: 'Library', settings: 'Settings', about: 'About', contact: 'Contact', privacy: 'Privacy' };
     const id = requestAnimationFrame(() => {
       if (view === 'articles' && articleSlug) return; // the article view announces its own title
       if (view === 'lessons' && lessonSlug) return; // the lesson view announces its own title
@@ -273,6 +276,11 @@ export default function App() {
                   <AiHub onNavigate={navigate} />
                 </div>
               )}
+              {view === 'glossary' && (
+                <div className="fade-in">
+                  <Glossary slug={glossarySlug} onOpen={(s) => navigate({ type: 'glossary', slug: s })} onPractice={goToPractice} />
+                </div>
+              )}
               {view === 'library' && (
                 <div className="fade-in">
                   <ContentLibrary route={libRoute} onNavigate={navigate} />
@@ -304,6 +312,7 @@ export default function App() {
             else if (t.type === 'practice') goToPractice(t.mode, t.refId);
             else if (t.type === 'roadmap') navigate({ type: 'roadmap' });
             else if (t.type === 'lesson') navigate({ type: 'lesson', slug: t.slug || null });
+            else if (t.type === 'glossary') navigate({ type: 'glossary', slug: t.slug || null });
             else if (t.type === 'view') onChangeView(t.view);
           }} />
         </ProgressProvider>

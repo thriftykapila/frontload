@@ -9,6 +9,9 @@ import { AiQuestionsIndex, AiQuestionReader } from './AiQuestions.jsx';
 import { AiLessonsIndex, AiLessonReader } from './AiLessons.jsx';
 import { JsQuestionsIndex, JsQuestionReader } from './JsQuestions.jsx';
 import { VIEW_ICON } from './viewIcons.jsx';
+import ShareBar from '../ui/ShareBar.jsx';
+import { ORIGIN } from '../../lib/seo.js';
+import { pathFor } from '../../lib/router.js';
 
 const MODE_LABEL = { coding: 'Coding drill', ui: 'UI build', css: 'CSS', debug: 'Debug', quiz: 'Quiz', output: 'Guess output' };
 
@@ -417,6 +420,11 @@ function LessonReader({ lesson, onOpenLesson, onPractice }) {
 
       <div className="lesson-body">
         {lesson.blocks.map((b, i) => <Block key={i} b={b} onPractice={onPractice} />)}
+      </div>
+
+      <div className="mt-8">
+        <ShareBar url={ORIGIN + pathFor({ type: 'lesson', slug: lesson.slug })} title={lesson.title} summary={lesson.summary}
+          label={'Share this lesson'} description={'Found this useful? Share it with someone learning JavaScript.'} />
       </div>
 
       <nav className="mt-10 flex items-stretch justify-between gap-3 border-t border-line pt-5">

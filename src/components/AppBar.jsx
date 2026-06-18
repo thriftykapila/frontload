@@ -13,6 +13,7 @@ const I = {
   roadmap: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="7" r="2" stroke="currentColor" strokeWidth="1.8"/><circle cx="18" cy="17" r="2" stroke="currentColor" strokeWidth="1.8"/><path d="M6 9v4a3 3 0 0 0 3 3h7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>,
   library: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 5v14M9 5v14M14 6l4 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>,
   settings: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>,
+  glossary: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 4h11a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H6z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/><path d="M6 4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2" stroke="currentColor" strokeWidth="1.8"/><path d="M10 9h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>,
 };
 
 const FORMAT_DOT = { coding: 'bg-amber', quiz: 'bg-amber', output: 'bg-amber', ui: 'bg-teal', css: 'bg-violet', debug: 'bg-rose', design: 'bg-teal', behavioral: 'bg-amber', tradeoff: 'bg-violet', perf: 'bg-rose', mock: 'bg-amber', flashcards: 'bg-teal' };
@@ -39,7 +40,7 @@ const MODE_GROUPS = [
   ['Systems', ['design', 'perf', 'tradeoff']],
   ['Interview', ['mock', 'behavioral']],
 ];
-const MORE_VIEWS = ['dashboard', 'companies', 'articles', 'resources', 'library', 'settings'];
+const MORE_VIEWS = ['dashboard', 'companies', 'articles', 'resources', 'glossary', 'library', 'settings'];
 
 export default function AppBar({ view, onChange, practiceMode = 'coding', learnMode = 'regular' }) {
   const progress = useProgress();
@@ -72,6 +73,7 @@ export default function AppBar({ view, onChange, practiceMode = 'coding', learnM
       companies: ['Company focus', 'What top teams actually ask', I.companies],
       articles: ['Articles', 'Deep-dives on senior topics', I.articles],
       resources: ['Resources', 'Curated links & references', I.resources],
+      glossary: ['Glossary', 'A–Z of frontend terms', I.glossary],
       library: ['Content library', 'Every concept, indexed', I.library],
       settings: ['Settings', 'Preferences & your data', I.settings],
     }[v];

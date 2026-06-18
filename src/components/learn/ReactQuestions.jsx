@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useRovingTabs } from '../../lib/a11y.js';
+import ShareBar from '../ui/ShareBar.jsx';
+import { ORIGIN } from '../../lib/seo.js';
+import { pathFor } from '../../lib/router.js';
 import RunnableExample from './RunnableExample.jsx';
 import ReactDemo from './ReactDemos.jsx';
 import { VIEW_ICON } from './viewIcons.jsx';
@@ -362,6 +365,11 @@ export function ReactQuestionReader({ slug, onOpen, onPractice }) {
 
       <div className="mt-6">
         {q.blocks.map((b, i) => <ReactBlock key={i} b={b} onPractice={onPractice} />)}
+      </div>
+
+      <div className="mt-8">
+        <ShareBar url={ORIGIN + pathFor({ type: 'reactq', slug: q.slug })} title={q.title} summary={q.tagline}
+          label={'Share this question'} description={'Found this useful? Share it with someone prepping for React interviews.'} />
       </div>
 
       <nav aria-label="Pager" className="mt-10 flex items-stretch justify-between gap-3 border-t border-line pt-5">

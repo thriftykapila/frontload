@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import ResumeChecklist from './ResumeChecklist.jsx';
 import { resources } from '../data/resources.js';
+import ShareBar from './ui/ShareBar.jsx';
+import { ORIGIN } from '../lib/seo.js';
+import { pathFor } from '../lib/router.js';
 
 const TYPES = [
   ['all', 'All'],
@@ -139,6 +142,14 @@ export default function Resources() {
         Links open in a new tab. A few talks point to a YouTube search (labelled “opens a search”) so they resolve
         to the current best upload rather than a stale video id.
       </p>
+
+      <div className="mt-6">
+        <ShareBar url={ORIGIN + pathFor({ type: 'view', view: 'resources' })}
+          title={'Frontend interview prep — curated resources'}
+          summary={'Hand-picked frontend system-design and performance reading and talks.'}
+          label={'Share this study guide'}
+          description={'Help other developers level up by sharing this resource list.'} />
+      </div>
     </div>
   );
 }

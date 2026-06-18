@@ -21,6 +21,7 @@ export function pathFor(t) {
   if (t.type === 'aiq') return '/ai/questions' + (t.slug ? '/' + t.slug : '');
   if (t.type === 'ailesson') return '/ai/lessons' + (t.slug ? '/' + t.slug : '');
   if (t.type === 'jsq') return '/js/questions' + (t.slug ? '/' + t.slug : '');
+  if (t.type === 'glossary') return '/glossary' + (t.slug ? '/' + t.slug : '');
   if (t.type === 'library') return '/library';
   if (t.type === 'content') return '/' + t.prefix + (t.slug ? '/' + t.slug : '');
   if (t.type === 'roadmap') return '/roadmap';
@@ -46,6 +47,7 @@ function parseSegments(segs) {
     return { type: 'aihub' };
   }
   if (p[0] === 'js' && p[1] === 'questions') return { type: 'jsq', slug: p[2] || null };
+  if (p[0] === 'glossary') return { type: 'glossary', slug: p[1] || null };
   if (p[0] === 'library') return { type: 'library' };
   if (CONTENT_PREFIXES.includes(p[0])) return { type: 'content', prefix: p[0], slug: p[1] || null };
   if (p[0] === 'roadmap') return { type: 'roadmap' };
