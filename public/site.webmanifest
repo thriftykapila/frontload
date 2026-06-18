@@ -1,0 +1,14 @@
+{
+  "name": "Frontload — Senior Frontend Interview Prep",
+  "short_name": "Frontload",
+  "description": "Guided roadmap, practice modes and an adaptive plan for senior frontend interviews.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1714",
+  "theme_color": "#1a1714",
+  "icons": [
+    { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}

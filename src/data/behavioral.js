@@ -1,0 +1,185 @@
+// Behavioral / STAR practice content for senior front-end loops.
+// Prompts span the competencies interviewers probe at staff/senior level.
+
+export const behavioralRubric = [
+  { key: 'structure', label: 'STAR structure', good: 'Clear Situation → Task → Action → Result, no rambling or backstory dump.' },
+  { key: 'specificity', label: 'Specificity & metrics', good: 'Concrete details and numbers (latency, %, users, time) rather than vague claims.' },
+  { key: 'ownership', label: 'Ownership ("I", not "we")', good: 'Your decisions and actions are clear, even within a team effort.' },
+  { key: 'impact', label: 'Impact & seniority', good: 'Shows scope, influence beyond your own code, and business/user outcome.' },
+  { key: 'reflection', label: 'Reflection', good: 'What you learned and what you would do differently — growth, not defensiveness.' },
+];
+
+export const behavioralPrompts = [
+  {
+    id: 'b-conflict-tech',
+    competency: 'Technical disagreement',
+    prompt: 'Tell me about a time you strongly disagreed with a technical decision. What did you do?',
+    followups: ['How did you make your case?', 'What would you have done if the decision still went the other way?', 'How did the relationship hold up afterwards?'],
+    hint: 'Pick a disagreement where you advocated hard but committed gracefully. Show data, not ego.',
+  },
+  {
+    id: 'b-failure',
+    competency: 'Failure & recovery',
+    prompt: 'Describe a project or launch that failed or went badly wrong. What was your role and what happened next?',
+    followups: ['What did you personally own in the failure?', 'What changed in how you work afterwards?'],
+    hint: 'Own a real failure with real consequences. The Result is the lesson and the systemic fix, not just "we shipped eventually".',
+  },
+  {
+    id: 'b-incident',
+    competency: 'Incident / on-call',
+    prompt: 'Walk me through a production incident you were involved in. How did you respond?',
+    followups: ['How did you communicate during the incident?', 'What was the long-term fix vs the mitigation?'],
+    hint: 'Separate mitigation (stop the bleeding) from remediation (prevent recurrence). Mention comms and a blameless postmortem.',
+  },
+  {
+    id: 'b-ambiguity',
+    competency: 'Ambiguity',
+    prompt: 'Tell me about a time you had to make progress on something poorly defined or ambiguous.',
+    followups: ['How did you decide what to build first?', 'How did you align others without a clear spec?'],
+    hint: 'Show how you reduced ambiguity: framing, a prototype, a doc, or a small reversible bet — not waiting for perfect requirements.',
+  },
+  {
+    id: 'b-influence',
+    competency: 'Influence without authority',
+    prompt: 'Describe a time you drove a change across teams without being anyone\u2019s manager.',
+    followups: ['Who pushed back and why?', 'How did you get buy-in?'],
+    hint: 'Senior signal: you changed how multiple teams work. Show the stakeholder map and how you traded short-term cost for long-term win.',
+  },
+  {
+    id: 'b-mentoring',
+    competency: 'Mentoring & leadership',
+    prompt: 'Tell me about someone you mentored or helped grow. What did you do specifically?',
+    followups: ['How did you tailor your approach to them?', 'What was the outcome for them and the team?'],
+    hint: 'Be specific about the person\u2019s starting point, what you did, and where they ended up. Growth of others is a leveling signal.',
+  },
+  {
+    id: 'b-tradeoff',
+    competency: 'Prioritization & trade-offs',
+    prompt: 'Describe a time you had to cut scope or say no to ship something important on time.',
+    followups: ['How did you decide what to cut?', 'How did you handle the stakeholder who wanted it all?'],
+    hint: 'Show an explicit framework (impact vs effort, risk, reversibility) and that you protected the user/critical path.',
+  },
+  {
+    id: 'b-perf-win',
+    competency: 'Measurable impact',
+    prompt: 'Tell me about the work you\u2019re most proud of and the impact it had.',
+    followups: ['How did you measure the impact?', 'What was the hardest part?'],
+    hint: 'Lead with the outcome and the metric. Then show the non-obvious technical or organizational difficulty you overcame.',
+  },
+  {
+    id: 'b-feedback',
+    competency: 'Receiving feedback',
+    prompt: 'Tell me about a piece of critical feedback you received and what you did with it.',
+    followups: ['What was your first reaction, honestly?', 'What concretely changed?'],
+    hint: 'Pick feedback that stung and that you acted on. Show the before/after behaviour change.',
+  },
+  {
+    id: 'b-deadline',
+    competency: 'Pressure & delivery',
+    prompt: 'Describe a time you delivered under a tight deadline or with limited resources.',
+    followups: ['What did you deprioritize?', 'How did you keep quality from collapsing?'],
+    hint: 'Avoid the "I just worked harder" trap — show smart sequencing, cutting non-essentials, and protecting correctness.',
+  },
+  {
+    id: 'b-crossfn',
+    competency: 'Working with PM/Design',
+    prompt: 'Tell me about a time engineering and product/design disagreed on direction. How was it resolved?',
+    followups: ['What was the underlying tension?', 'What did you propose?'],
+    hint: 'Show empathy for the other function\u2019s goals and a proposal that reframed the problem rather than "winning".',
+  },
+  {
+    id: 'b-initiative',
+    competency: 'Initiative / ownership',
+    prompt: 'Describe something you started or fixed that nobody asked you to.',
+    followups: ['How did you find the time?', 'How did you get it adopted?'],
+    hint: 'Show you spotted a real problem (with evidence), made a small case, and drove it to adoption — not a pet project nobody used.',
+  },
+];
+
+// Fully-worked examples candidates can adapt to their own experience.
+export const sampleStories = [
+  {
+    id: 'b-conflict-tech', title: 'Pushed back on a premature rewrite', competency: 'Technical disagreement',
+    s: 'A senior peer wanted to rewrite our checkout flow in a new framework mid-quarter; I believed it would blow the holiday deadline for marginal gain.',
+    t: 'As tech lead I had to either back the rewrite or make the case against it without damaging the relationship.',
+    a: 'I wrote a one-page comparison: the concrete problems we were actually hitting, the rewrite cost in eng-weeks, and a cheaper incremental path (extract the two worst components, measure). I invited my peer to poke holes in it in a 30-minute review rather than arguing in Slack.',
+    r: 'We agreed on the incremental path; the two extractions fixed 90% of the pain in two weeks and we shipped on time. We revisited a fuller rewrite the next quarter with real data. My peer and I came out of it with more trust, not less.',
+  },
+  {
+    id: 'b-failure', title: 'A launch I shipped regressed conversion', competency: 'Failure & recovery',
+    s: 'I led a redesign of the signup page that A/B-tested flat, so we shipped it for consistency — and a week later cohort data showed a 6% drop in completed signups we had missed.',
+    t: 'I owned the decision to ship and had to both fix it and understand how I missed it.',
+    a: 'I rolled back to the old flow within a day, then dug in: our test had been underpowered and excluded mobile, where the regression lived. I re-ran the test mobile-first, found a confusing new field order, fixed it, and added a power-analysis checklist to our experiment template.',
+    r: 'The corrected design beat the original by 4%. More importantly the team adopted the experiment checklist, so we stopped shipping underpowered tests. I learned to treat "flat" results as a smell, not a green light.',
+  },
+  {
+    id: 'b-incident', title: 'Race condition took down search', competency: 'Incident / on-call',
+    s: 'Our autocomplete started returning stale results for ~3% of sessions after a refactor; support tickets spiked and search conversion dropped ~8% over two days.',
+    t: 'As the on-call front-end engineer I owned diagnosing and fixing it without a full rollback (a dependent migration had already shipped).',
+    a: 'I reproduced it by throttling the network and confirmed out-of-order responses were overwriting newer ones. I shipped an immediate mitigation that ignored stale responses by request id, then a proper fix using AbortController in the effect cleanup. I posted updates in the incident channel every 30 minutes and wrote a blameless postmortem.',
+    r: 'Conversion recovered within the hour of the mitigation. The postmortem produced a shared "data-fetching effect" lint rule and a hook we adopted across three teams, eliminating the whole class of bug.',
+  },
+  {
+    id: 'b-ambiguity', title: 'Built a dashboard from a one-line ask', competency: 'Ambiguity',
+    s: 'A VP asked for "a dashboard so we can see how the new feature is doing" — no metrics, no audience, no spec.',
+    t: 'I had to turn a vague request into something useful without endless clarification cycles.',
+    a: 'I listed the plausible questions it might answer, picked the three most likely (adoption, retention, errors), and built a rough clickable prototype in a day. I put it in front of the VP and two PMs and asked them to react to something concrete rather than describe it in the abstract.',
+    r: 'They cut one metric, added activation rate, and we shipped the real version in a week. Starting from a tangible prototype turned a fuzzy ask into a focused tool far faster than a requirements doc would have.',
+  },
+  {
+    id: 'b-influence', title: 'Migrated 4 teams off a dying chart lib', competency: 'Influence without authority',
+    s: 'We had three charting libraries across the app; one was unmaintained and caused ~120KB of duplicate bundle and inconsistent a11y.',
+    t: 'I wanted to consolidate onto one library, but the work spanned four teams I did not manage.',
+    a: 'I built a proof-of-concept wrapper and a migration codemod, quantified the bundle and a11y wins, and wrote a one-page proposal. I met each team lead individually to fit it into their roadmap and offered to do the first migration myself.',
+    r: 'All four teams migrated over a quarter; we cut ~95KB gzipped, standardized keyboard interaction, and deleted two dependencies. The wrapper became the default for new charts.',
+  },
+  {
+    id: 'b-mentoring', title: 'Grew a junior into the design-system owner', competency: 'Mentoring & leadership',
+    s: 'A junior engineer on my team was strong technically but stalled — shipping small tickets and avoiding ambiguous work.',
+    t: 'I wanted to grow their scope and confidence, not just assign bigger tickets.',
+    a: 'I paired with them on one genuinely ambiguous project (our button/inputs design-system cleanup), modelled how I broke it down, then deliberately stepped back and let them drive the next phase while I reviewed. I gave specific, frequent feedback and put their work in front of staff engineers.',
+    r: 'Within two quarters they owned the design system outright and were mentoring the next junior. They got promoted the following cycle. The lesson: growth comes from owned ambiguity plus a safety net, not from bigger to-do lists.',
+  },
+  {
+    id: 'b-tradeoff', title: 'Cut scope to hit a launch', competency: 'Prioritization & trade-offs',
+    s: 'A dashboard redesign was two weeks from launch with a feature list that clearly would not fit, and a VP wanted everything.',
+    t: 'I had to get us to a credible launch without burning the team or shipping something broken.',
+    a: 'I mapped each feature to user impact vs remaining effort and risk, and proposed shipping the 4 highest-impact views behind the existing nav, deferring 3 nice-to-haves. I framed it to the VP as "launch the spine now, iterate weekly" with dates for the deferred items.',
+    r: 'We launched on time with zero P1s; the deferred features shipped over the next three weeks. The "launch the spine" framing became how the team scoped later projects.',
+  },
+  {
+    id: 'b-perf-win', title: 'Cut LCP in half and lifted revenue', competency: 'Measurable impact',
+    s: 'Our marketing site\u2019s LCP was 4.5s on mobile and bounce rate on slow connections was high; nobody owned performance.',
+    t: 'I took it on as a focused effort with a clear target: get LCP under 2.5s and prove the business impact.',
+    a: 'I profiled with Lighthouse and the Performance panel, then attacked the biggest wins in order: preloaded and compressed the hero image (responsive WebP), removed a render-blocking font, code-split the marketing bundle, and added a CI performance budget so it could not regress.',
+    r: 'LCP dropped from 4.5s to 2.1s on mobile; bounce on slow connections fell noticeably and the team measured a ~3% lift in conversion on landing pages. The performance budget kept it fast for the next year. The hardest part was sequencing fixes by impact rather than by what was fun to do.',
+  },
+  {
+    id: 'b-feedback', title: 'Acted on feedback that I over-engineered', competency: 'Receiving feedback',
+    s: 'In a review my manager told me my PRs were technically excellent but consistently over-engineered — too many abstractions for problems we did not have yet.',
+    t: 'My honest first reaction was defensive; I thought the abstractions were good practice. I had to actually do something with the feedback.',
+    a: 'I sat with it and reviewed my last few PRs critically — she was right; I was building for imagined futures. I started asking "what is the simplest thing that solves today\u2019s problem?" before each PR, and explicitly invited reviewers to flag premature abstraction.',
+    r: 'My PRs got smaller and merged faster, and a teammate later told me my reviews of their over-abstraction helped them too. The behaviour change stuck because the feedback genuinely stung and was specific.',
+  },
+  {
+    id: 'b-deadline', title: 'Delivered a demo build under a hard date', competency: 'Pressure & delivery',
+    s: 'A make-or-break customer demo got pulled forward two weeks; the feature it depended on was half-built and the team was already stretched.',
+    t: 'I had to deliver something demo-solid for the exact happy path without pretending the whole feature was done.',
+    a: 'I split the work into "must work live in the demo" vs "everything else", and we ruthlessly cut the rest. I stubbed two integrations that were not demo-critical, wrote a tight script of the exact path, and we hardened just that path with extra testing instead of working nights on breadth.',
+    r: 'The demo went flawlessly and the deal closed. We shipped the real, complete feature three weeks later. The win was sequencing and honesty about scope under pressure — not heroics.',
+  },
+  {
+    id: 'b-crossfn', title: 'Reframed an eng-vs-design standoff', competency: 'Working with PM/Design',
+    s: 'Design wanted a rich animated onboarding; engineering (me) was worried about the performance and timeline cost, and it had turned into a stalemate.',
+    t: 'I needed a path that respected the design intent without shipping something slow or blowing the schedule.',
+    a: 'Instead of arguing animations vs performance, I dug into what design was really after — a sense of progress and delight. I prototyped a lightweight version using CSS transforms (compositor-only, cheap) that hit the feeling without the heavy JS animation library, and reviewed it with the designer on a real mid-range phone.',
+    r: 'The designer preferred the lighter version once they felt it on a real device, and it shipped on time at 60fps. Reframing from "your idea vs my constraint" to "the shared goal" broke the stalemate.',
+  },
+  {
+    id: 'b-initiative', title: 'Fixed flaky CI nobody owned', competency: 'Initiative / ownership',
+    s: 'Our CI was flaky enough that engineers routinely re-ran failed jobs and merged on red; it was quietly costing the whole team time and trust.',
+    t: 'Nobody owned it, so I decided to, on the side of my normal work.',
+    a: 'I spent a few hours collecting data — which tests failed intermittently and how often — to make the cost undeniable, then fixed the top offenders (mostly timing/race issues in component tests) and added retry-with-reporting so we could see real flakiness. I shared a short before/after in the team channel.',
+    r: 'Flaky failures dropped by about 80% and people stopped merging on red. The data-first approach got buy-in for a small standing "CI health" rotation. I found the time by treating it as a force-multiplier, not a side quest.',
+  },
+];

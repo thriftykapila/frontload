@@ -1,0 +1,41 @@
+{
+  "name": "frontend-field-manual",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Senior Frontend Interview Prep \u2014 Learn guide + Practice (coding drills, timed MCQ quiz, guess-the-output).",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/seo-check.mjs && vite build && node prerender.mjs && node scripts/inject-sw.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src",
+    "build:spa": "vite build",
+    "size": "node scripts/check-bundle-size.mjs",
+    "seo:check": "node scripts/seo-check.mjs",
+    "verify": "eslint src && vitest run && npm run build && node scripts/check-bundle-size.mjs",
+    "test:setup": "npm i -D @eslint/js@9.17.0 eslint@9.17.0 eslint-plugin-react@7.37.5 eslint-plugin-react-hooks@5.1.0 globals@14.0.0 jsdom@25.0.1 vitest@2.1.8"
+  },
+  "dependencies": {
+    "@babel/standalone": "^7.23.6",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.10",
+    "vite": "^5.4.2"
+  },
+  "testDevDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^14.0.0",
+    "jsdom": "^25.0.1",
+    "vitest": "^2.1.8"
+  }
+}

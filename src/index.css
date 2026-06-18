@@ -1,0 +1,275 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Tailwind palette as RGB triples — dark (default) */
+  --c-bg: 20 18 13; --c-bg2: 27 24 18; --c-bg3: 35 31 23; --c-bg4: 44 39 29;
+  --c-ink: 236 230 216; --c-inksoft: 189 180 162; --c-inkfaint: 139 130 112;
+  --c-amber: 255 176 0; --c-amber2: 255 122 24; --c-teal: 79 209 197; --c-tealdeep: 39 179 166;
+  --c-rose: 255 107 107; --c-violet: 183 148 246; --c-green: 154 230 110;
+  --c-line: 44 41 33; --c-codebg: 14 13 9; --c-code: 255 212 121;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --c-bg: 245 242 235; --c-bg2: 255 254 250; --c-bg3: 240 237 229; --c-bg4: 231 227 216;
+  --c-ink: 39 35 29; --c-inksoft: 92 86 73; --c-inkfaint: 132 124 106;
+  --c-amber: 181 116 10; --c-amber2: 199 86 10; --c-teal: 13 140 129; --c-tealdeep: 11 122 112;
+  --c-rose: 209 58 58; --c-violet: 120 80 210; --c-green: 60 150 44;
+  --c-line: 222 217 206; --c-codebg: 243 240 232; --c-code: 140 84 0;
+  color-scheme: light;
+  /* override the Learn guide's own CSS variables for light mode */
+  --bg: #f5f2eb; --bg-2: #fffdf8; --bg-3: #f0ede5; --bg-4: #e7e3d6;
+  --ink: #27231d; --ink-soft: #5c5649; --ink-faint: #847c6a;
+  --amber: #b5740a; --amber-2: #c7560a; --teal: #0d8c81; --teal-deep: #0b7a70;
+  --rose: #d13a3a; --violet: #7c52d2; --green: #3f9e2e;
+  --line: rgba(20, 18, 13, 0.12); --line-2: rgba(20, 18, 13, 0.06); --code-bg: #f0ede4;
+}
+
+html, body, #root { height: 100%; }
+
+/* Never allow the page to scroll sideways on mobile. A wide descendant (a code
+   block, a diagram, the fixed atmosphere layers in the Learn guide) was
+   extending the layout width and revealing a strip of background on the right.
+   Scoped to mobile so the desktop sticky sidebar/header are unaffected. */
+@media (max-width: 1023px) {
+  html { overflow-x: clip; }
+  body { overflow-x: clip; max-width: 100%; }
+  #root { overflow-x: clip; max-width: 100%; }
+}
+
+body {
+  margin: 0;
+  background-color: rgb(var(--c-bg));
+  color: rgb(var(--c-ink));
+  font-family: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* smooth theme transition */
+@media (prefers-reduced-motion: no-preference) {
+  :root, :root * {
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease, fill 0.25s ease;
+  }
+  button { transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
+  button:active { transform: scale(0.97); }
+}
+
+/* Whole-page crossfade applied only while the theme is switching. The toggle
+   adds `.theme-anim` to <html> just before flipping the theme and removes it
+   once the transition finishes, so every surface fades together with uniform
+   timing — and normal hover/state interactions stay snappy. */
+.theme-anim,
+.theme-anim *,
+.theme-anim *::before,
+.theme-anim *::after {
+  transition: background-color 0.32s ease, border-color 0.32s ease, color 0.32s ease,
+              fill 0.32s ease, stroke 0.32s ease, box-shadow 0.32s ease,
+              outline-color 0.32s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-anim,
+  .theme-anim *,
+  .theme-anim *::before,
+  .theme-anim *::after { transition: none !important; }
+}
+
+/* Theme circular reveal via the View Transitions API (progressive enhancement
+   over .theme-anim). The toggle animates ::view-transition-new(root)'s clip-path
+   from a point; disabling the default cross-fade lets that reveal show cleanly,
+   with the new view layered above the old. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 0; }
+::view-transition-new(root) { z-index: 1; }
+
+/* Used for the instant the View Transition snapshot is captured, so the "new"
+   frame holds the final theme colors instead of a mid-transition blend. */
+.theme-instant,
+.theme-instant * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+}
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(var(--c-ink) / 0.18) transparent; }
+.scroll-thin::-webkit-scrollbar { width: 10px; height: 10px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgb(var(--c-ink) / 0.16); border-radius: 8px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+.rich code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.85em;
+  background: rgb(var(--c-codebg));
+  color: rgb(var(--c-code));
+  border: 1px solid rgb(var(--c-line));
+  padding: 0.06em 0.36em;
+  border-radius: 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+:focus-visible { outline: 2px solid rgb(var(--c-amber)); outline-offset: 2px; border-radius: 6px; }
+/* drop the legacy ring on mouse interaction; keep it crisp for keyboard users */
+:focus:not(:focus-visible) { outline: none; }
+
+/* micro-animations */
+@keyframes ffmFade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes ffmToastIn { from { opacity: 0; transform: translateX(18px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ffmModalIn { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes ffmFlame { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+.fade-in { animation: ffmFade 0.28s ease both; }
+.toast-in { animation: ffmToastIn 0.22s cubic-bezier(.2,.8,.2,1) both; }
+.modal-in { animation: ffmModalIn 0.18s ease both; }
+.flame-pulse { animation: ffmFlame 2.6s ease-in-out infinite; transform-origin: center 70%; }
+.lift { transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+.lift:hover { transform: translateY(-2px); border-color: rgb(var(--c-amber) / 0.4); box-shadow: 0 8px 24px -12px rgb(var(--c-amber) / 0.25); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in, .toast-in, .modal-in, .flame-pulse, .lift { animation: none; transition: none; }
+  .lift:hover { transform: none; }
+}
+
+/* syntax-highlight tokens (theme-aware) */
+.tok-key { color: rgb(var(--c-violet)); }
+.tok-str { color: rgb(var(--c-green)); }
+.tok-com { color: rgb(var(--c-inkfaint)); font-style: italic; }
+.tok-num { color: rgb(var(--c-amber2)); }
+.tok-fn { color: rgb(var(--c-teal)); }
+.tok-tag { color: rgb(var(--c-amber)); }
+.tok-prop { color: rgb(var(--c-teal)); }
+
+/* criteria-met pulse + preview flash (reduced-motion guarded below) */
+@keyframes ffmPop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes ffmRing { 0% { box-shadow: 0 0 0 0 rgb(var(--c-green) / .5); } 100% { box-shadow: 0 0 0 14px rgb(var(--c-green) / 0); } }
+.pop-once { animation: ffmPop .32s ease both; }
+.flash-ring { animation: ffmRing .7s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .pop-once, .flash-ring { animation: none; }
+}
+
+/* ---- roadmap visualizers (animated SVG diagrams) ---- */
+@keyframes rv-march { to { stroke-dashoffset: -24; } }
+@keyframes rv-chase { 0%, 100% { opacity: .45; } 45%, 55% { opacity: 1; } }
+@keyframes rv-fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes rv-pulse { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+@keyframes rv-travelx { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(var(--rv-dx, 120px)); opacity: 0; } }
+.rv-march { stroke-dasharray: 6 6; animation: rv-march 1s linear infinite; }
+.rv-chase { animation: rv-chase 3.6s ease-in-out infinite; }
+.rv-fade { animation: rv-fade .5s ease both; }
+.rv-pulse { animation: rv-pulse 2.6s ease-in-out infinite; }
+.rv-travelx { animation: rv-travelx 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .rv-march, .rv-chase, .rv-fade, .rv-pulse, .rv-travelx { animation: none !important; }
+  .rv-travelx { opacity: 1 !important; }
+}
+
+/* ---- mobile bottom sheet ---- */
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  [style*="sheet-up"] { animation: none !important; }
+}
+
+/* ---- mobile ergonomics (do NOT affect desktop ≥ 1024px) ---- */
+@media (max-width: 1023px) {
+  /* avoid iOS auto-zoom on focus: inputs must be ≥16px */
+  input, select, textarea { font-size: 16px; }
+  /* kill the grey tap flash on touch */
+  button, a, [role="button"], [role="tab"] { -webkit-tap-highlight-color: transparent; }
+  /* prevent the OS bumping font sizes unpredictably */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+}
+
+/* respect the iOS safe area at the very bottom of scrollable pages */
+@supports (padding: max(0px)) {
+  .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+
+/* ---- mobile touch targets (≤1023px only; desktop untouched) ---- */
+@media (max-width: 1023px) {
+  /* give interactive controls a comfortable minimum tap height, except
+     elements explicitly opted out (tiny inline editor controls, chips that
+     manage their own sizing). */
+  main button:not([data-compact]):not([role="tab"]),
+  .ffm-touch button:not([data-compact]) {
+    min-height: 44px;
+  }
+  /* instant taps, no 300ms delay, no accidental text selection on controls */
+  button, a, [role="button"], [role="tab"], summary { touch-action: manipulation; }
+  button, [role="button"], [role="tab"] { user-select: none; -webkit-user-select: none; }
+  /* momentum scrolling for horizontal strips (filters, code, tables, diagrams) */
+  .scroll-thin, [class*="overflow-x-auto"], [class*="overflow-auto"] {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* edge fade hint that there is more to scroll horizontally (filters etc.) */
+.scroll-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+@media (min-width: 1024px) { .scroll-fade-x { -webkit-mask-image: none; mask-image: none; } }
+
+/* ---- skeleton shimmer (lazy-view loading placeholders) ---- */
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--c-bg3)) 25%, rgb(var(--c-bg4)) 37%, rgb(var(--c-bg3)) 63%);
+  background-size: 400% 100%;
+  animation: ffmShimmer 1.4s ease infinite;
+}
+@keyframes ffmShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* ---- app-level "reduce motion" preference (Settings) ---- */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ── landing feature clips (looping animated demos) ── */
+@keyframes lpRun { 0%,14%{ background:rgb(var(--c-amber)/.16); color:rgb(var(--c-amber)); } 17%,23%{ background:rgb(var(--c-amber)); color:rgb(var(--c-bg)); transform:scale(.96); } 27%,100%{ background:rgb(var(--c-amber)/.16); color:rgb(var(--c-amber)); transform:none; } }
+@keyframes lpT1 { 0%,33%{opacity:0;} 38%,95%{opacity:1;} 98%,100%{opacity:0;} }
+@keyframes lpT2 { 0%,40%{opacity:0;} 45%,95%{opacity:1;} 98%,100%{opacity:0;} }
+@keyframes lpT3 { 0%,47%{opacity:0;} 52%,95%{opacity:1;} 98%,100%{opacity:0;} }
+@keyframes lpT4 { 0%,54%{opacity:0;} 59%,95%{opacity:1;} 98%,100%{opacity:0;} }
+@keyframes lpToast { 0%,63%{opacity:0; transform:translateY(10px);} 69%,91%{opacity:1; transform:none;} 96%,100%{opacity:0; transform:translateY(10px);} }
+@keyframes lpType { 0%{width:0;} 28%,100%{width:var(--lp-w,5ch);} }
+@keyframes lpCaret { 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+@keyframes lpFade1 { 0%,30%{opacity:1;} 36%,100%{opacity:0;} }
+@keyframes lpFade2 { 0%,32%{opacity:0;} 38%,100%{opacity:1;} }
+@keyframes lpPeek { 0%,46%{opacity:0; transform:translateY(6px);} 53%,92%{opacity:1; transform:none;} 97%,100%{opacity:0; transform:translateY(6px);} }
+@keyframes lpV1 { 0%,28%{opacity:1;} 34%,93%{opacity:0;} 98%,100%{opacity:1;} }
+@keyframes lpV2 { 0%,31%{opacity:0;} 37%,60%{opacity:1;} 66%,100%{opacity:0;} }
+@keyframes lpV3 { 0%,63%{opacity:0;} 69%,93%{opacity:1;} 98%,100%{opacity:0;} }
+@keyframes lpToggle { 0%,29%{transform:translateX(0);} 37%,60%{transform:translateX(100%);} 69%,93%{transform:translateX(200%);} 98%,100%{transform:translateX(0);} }
+@keyframes lpFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);} }
+.lp-run { animation: lpRun 8s ease-in-out infinite; }
+.lp-t1 { animation: lpT1 8s ease-in-out infinite; }
+.lp-t2 { animation: lpT2 8s ease-in-out infinite; }
+.lp-t3 { animation: lpT3 8s ease-in-out infinite; }
+.lp-t4 { animation: lpT4 8s ease-in-out infinite; }
+.lp-toast { animation: lpToast 8s ease-in-out infinite; }
+.lp-type { display:inline-block; overflow:hidden; white-space:nowrap; vertical-align:bottom; animation: lpType 7s ease-in-out infinite; }
+.lp-caret { animation: lpCaret 1s step-end infinite; }
+.lp-fade1 { animation: lpFade1 7s ease-in-out infinite; }
+.lp-fade2 { animation: lpFade2 7s ease-in-out infinite; }
+.lp-peek { animation: lpPeek 7s ease-in-out infinite; }
+.lp-v1 { animation: lpV1 9s ease-in-out infinite; }
+.lp-v2 { animation: lpV2 9s ease-in-out infinite; }
+.lp-v3 { animation: lpV3 9s ease-in-out infinite; }
+.lp-toggle { animation: lpToggle 9s ease-in-out infinite; }
+.lp-float { animation: lpFloat 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-run, .lp-t1, .lp-t2, .lp-t3, .lp-t4, .lp-toast, .lp-type, .lp-caret, .lp-fade1, .lp-fade2, .lp-peek, .lp-v1, .lp-v2, .lp-v3, .lp-toggle, .lp-float { animation: none !important; }
+  .lp-type { width: var(--lp-w, 5ch) !important; }
+}

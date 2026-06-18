@@ -1,0 +1,20 @@
+# Cloudflare Pages headers. Files in public/ are copied to the build output
+# root, so this is served as /_headers. These mirror the rules that used to live
+# in vercel.json (which Cloudflare Pages ignores). See SECURITY.md for rationale.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()
+
+# Hashed, content-addressed build assets are safe to cache forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The service worker must never be served stale, or clients can get stuck on an
+# old shell. Always revalidate.
+/sw.js
+  Cache-Control: no-cache

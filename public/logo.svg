@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Frontload logo">
+  <rect width="48" height="48" rx="11" fill="#1a1714"/>
+  <rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#ffb000" stroke-opacity="0.35"/>
+  <!-- stylized </> forge mark -->
+  <path d="M19 15 L11 24 L19 33" fill="none" stroke="#ffb000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29 15 L37 24 L29 33" fill="none" stroke="#4fd1c5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26.5 12 L21.5 36" fill="none" stroke="#f5f3ef" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
