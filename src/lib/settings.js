@@ -9,7 +9,21 @@ export const DEFAULTS = {
   reduceMotion: false, // honour an explicit app-level toggle on top of OS setting
   newPerDay: 8, // new spaced-repetition items introduced per review session
   confetti: true, // celebratory effects on solving
+  accent: 'amber', // brand accent colour (see ACCENTS + the [data-accent] rules in index.css)
 };
+
+// Accent themes. `id` matches a [data-accent] rule in index.css; `swatch` is the
+// dot shown in the picker (so it reads regardless of the active accent / mode).
+export const ACCENTS = [
+  { id: 'amber', label: 'Amber', swatch: '#FFB000' },
+  { id: 'blue', label: 'Deep Blue', swatch: '#3B82F6' },
+  { id: 'cyan', label: 'Lagoon', swatch: '#22D3EE' },
+  { id: 'green', label: 'Emerald', swatch: '#22C55E' },
+  { id: 'purple', label: 'Amethyst', swatch: '#A855F7' },
+  { id: 'pink', label: 'Fuchsia', swatch: '#E879F9' },
+  { id: 'red', label: 'Crimson', swatch: '#EF4444' },
+];
+const ACCENT_IDS = new Set(ACCENTS.map((a) => a.id));
 
 export function readSettings() {
   try {
@@ -32,6 +46,11 @@ export function applySettings(s = readSettings()) {
   const root = document.documentElement;
   if (s.reduceMotion) root.setAttribute('data-reduce-motion', 'true');
   else root.removeAttribute('data-reduce-motion');
+  // Accent: 'amber' is the base (no attribute needed); anything else re-skins
+  // via the [data-accent] rules in index.css.
+  const accent = ACCENT_IDS.has(s.accent) ? s.accent : 'amber';
+  if (accent === 'amber') root.removeAttribute('data-accent');
+  else root.setAttribute('data-accent', accent);
 }
 
 // Read the current theme ('light' | 'dark') from the DOM/storage.

@@ -16,6 +16,9 @@ pnpm-debug.log*
 .vite/
 *.local
 
+# Test coverage reports
+coverage/
+
 # Cloudflare / Wrangler
 .wrangler/
 .dev.vars

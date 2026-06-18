@@ -18,21 +18,6 @@ const Tradeoffs = lazyWithRetry(() => import('./Tradeoffs.jsx'));
 const PerfLab = lazyWithRetry(() => import('./PerfLab.jsx'));
 const FlashcardMode = lazyWithRetry(() => import('./FlashcardMode.jsx'));
 
-const MODES = [
-  ['mock', 'Mock Interview'],
-  ['coding', 'Coding Drills'],
-  ['quiz', 'MCQ Quiz'],
-  ['flashcards', 'Flashcards'],
-  ['output', 'Guess the Output'],
-  ['design', 'System Design'],
-  ['ui', 'UI Build'],
-  ['css', 'CSS Challenge'],
-  ['debug', 'Debug'],
-  ['behavioral', 'Behavioral'],
-  ['tradeoff', 'Tradeoffs'],
-  ['perf', 'Performance Lab'],
-];
-
 function Fallback() {
   return <div className="py-16 text-center text-sm text-inkfaint" role="status" aria-live="polite">Loading…</div>;
 }
@@ -60,24 +45,6 @@ export default function Practice({ active, onGoToLearn, intent }) {
 
   return (
     <div className="mx-auto max-w-full px-3 py-6 sm:px-4 lg:px-5">
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Practice modes">
-        {MODES.map(([id, label]) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={mode === id}
-            onClick={() => setMode(id)}
-            className={
-              'rounded-lg border px-4 py-2 text-sm font-medium transition ' +
-              (mode === id
-                ? 'border-amber/60 bg-amber/15 text-amber'
-                : 'border-line bg-bg2 text-inksoft hover:text-ink')
-            }
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       <Suspense fallback={<Fallback />}>
         {mode === 'mock' && <MockInterview />}
         {mode === 'coding' && <CodingPractice initial={childInitial} />}

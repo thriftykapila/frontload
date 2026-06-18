@@ -17,6 +17,10 @@ export function pathFor(t) {
   if (t.type === 'lesson') return '/lessons' + (t.slug ? '/' + t.slug : '');
   if (t.type === 'reactq') return '/react/questions' + (t.slug ? '/' + t.slug : '');
   if (t.type === 'reactlesson') return '/react/lessons' + (t.slug ? '/' + t.slug : '');
+  if (t.type === 'aihub') return '/ai';
+  if (t.type === 'aiq') return '/ai/questions' + (t.slug ? '/' + t.slug : '');
+  if (t.type === 'ailesson') return '/ai/lessons' + (t.slug ? '/' + t.slug : '');
+  if (t.type === 'jsq') return '/js/questions' + (t.slug ? '/' + t.slug : '');
   if (t.type === 'library') return '/library';
   if (t.type === 'content') return '/' + t.prefix + (t.slug ? '/' + t.slug : '');
   if (t.type === 'roadmap') return '/roadmap';
@@ -36,6 +40,12 @@ function parseSegments(segs) {
     if (p[1] === 'lessons') return { type: 'reactlesson', slug: p[2] || null };
     return { type: 'reactlesson', slug: null };
   }
+  if (p[0] === 'ai') {
+    if (p[1] === 'questions') return { type: 'aiq', slug: p[2] || null };
+    if (p[1] === 'lessons') return { type: 'ailesson', slug: p[2] || null };
+    return { type: 'aihub' };
+  }
+  if (p[0] === 'js' && p[1] === 'questions') return { type: 'jsq', slug: p[2] || null };
   if (p[0] === 'library') return { type: 'library' };
   if (CONTENT_PREFIXES.includes(p[0])) return { type: 'content', prefix: p[0], slug: p[1] || null };
   if (p[0] === 'roadmap') return { type: 'roadmap' };

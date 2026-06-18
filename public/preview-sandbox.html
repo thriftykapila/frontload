@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!--
+  Live-preview sandbox for the UI-build practice mode. This is a SEPARATE
+  same-origin document loaded as an <iframe src>, so it does NOT inherit the
+  main app's strict CSP. It gets its own relaxed policy (below + a matching
+  /preview-sandbox.html rule in _headers) that permits exactly what the preview
+  needs — the React/Babel CDN and eval for in-browser JSX transform — while the
+  rest of the app stays locked to script-src 'self'. The frame is embedded with
+  sandbox="allow-scripts" (opaque origin) so it cannot touch the parent. User
+  code arrives via postMessage; console/errors are forwarded back the same way.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'unsafe-inline'; img-src data: blob: https:; font-src data:; connect-src 'none'" />
+<style>*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;color:#111;background:#fff}button{font:inherit}</style>
+<style id="user-css"></style>
+<script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// Forward console + runtime errors to the parent so the workspace can show them.
+(function () {
+  function send(level, args) {
+    try {
+      parent.postMessage({ __uireact: 1, level: level, text: args.map(function (x) {
+        try { return typeof x === 'object' ? JSON.stringify(x) : String(x); } catch (e) { return String(x); }
+      }).join(' ') }, '*');
+    } catch (e) {}
+  }
+  ['log', 'info', 'warn', 'error'].forEach(function (k) {
+    var orig = console[k];
+    console[k] = function () { send(k, [].slice.call(arguments)); try { orig.apply(console, arguments); } catch (e) {} };
+  });
+  window.addEventListener('error', function (e) { send('error', [e.message]); });
+  window.addEventListener('unhandledrejection', function (e) { send('error', [(e.reason && e.reason.message) || String(e.reason)]); });
+})();
+</script>
+<script>
+(function () {
+  var pending = null;
+
+  function ready() { return window.React && window.ReactDOM && window.Babel; }
+
+  function fail(msg) {
+    var r = document.getElementById('root');
+    if (r) {
+      r.innerHTML = '';
+      var d = document.createElement('pre');
+      d.style.cssText = 'color:#b00020;white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;padding:10px;background:#fff5f5;border:1px solid #f0c4c4;border-radius:8px;margin:0';
+      d.textContent = String(msg);
+      r.appendChild(d);
+    }
+    window.__pvroot = null; // force a fresh root on the next successful run
+    try { parent.postMessage({ __uireact: 1, level: 'error', text: String(msg) }, '*'); } catch (e) {}
+  }
+
+  function render(data) {
+    try {
+      document.getElementById('user-css').textContent = data.css || '';
+      var USER = data.jsx || '';
+      var PRE = 'const {useState,useEffect,useRef,useMemo,useCallback,useReducer,useContext,createContext,Fragment,memo} = React;\n';
+      // Wrap PRE+USER+BOOT in an IIFE so each run gets a fresh function scope —
+      // re-running never hits "App already declared" the way top-level eval would.
+      var BOOT = '\n;var __el=document.getElementById("root");if(typeof App==="undefined"){throw new Error("Define a component named App so it can be rendered.");}if(!window.__pvroot){window.__pvroot=ReactDOM.createRoot(__el);}window.__pvroot.render(React.createElement(App));';
+      var code = '(function(){' + PRE + USER + BOOT + '\n})();';
+      var out = Babel.transform(code, { presets: ['react'] }).code;
+      (0, eval)(out);
+    } catch (e) {
+      fail((e && e.stack) ? e.stack : ((e && e.message) || e));
+    }
+  }
+
+  // Buffer the latest code; render as soon as the CDN libraries are available.
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || !d.__uireactRun) return;
+    pending = d;
+    if (ready()) render(pending);
+  });
+
+  var tries = 0;
+  (function wait() {
+    if (ready()) { if (pending) render(pending); return; }
+    tries++;
+    if (tries > 200) { fail('Could not load React from the CDN. The live preview needs an internet connection.'); return; }
+    setTimeout(wait, 25);
+  })();
+
+  // Tell the parent we are mounted and ready to receive code.
+  try { parent.postMessage({ __uireact: 1, ready: 1 }, '*'); } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -7,5 +7,12 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.{js,jsx}'],
     globals: true,
+    coverage: {
+      provider: 'v8',
+      all: true,
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/__tests__/**'],
+      reporter: ['text-summary', 'text'],
+    },
   },
 });

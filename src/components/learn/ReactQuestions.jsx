@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRovingTabs } from '../../lib/a11y.js';
 import RunnableExample from './RunnableExample.jsx';
 import ReactDemo from './ReactDemos.jsx';
+import { VIEW_ICON } from './viewIcons.jsx';
 import {
   reactThemesWithQuestions, reactQuestionBySlug, adjacentReactQuestions,
   authoredReactCount, reactQuestionCount, isAuthored,
@@ -122,10 +123,10 @@ export function ReactQuestionsIndex({ onOpen }) {
           aria-controls="rq-panel"
           tabIndex={view === v.id ? 0 : -1}
           onClick={() => pick(v.id)}
-          className={'rounded-md px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider transition ' +
+          className={'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition ' +
             (view === v.id ? 'bg-violet/10 text-violet ring-1 ring-inset ring-violet/40' : 'text-inksoft hover:text-ink')}
         >
-          {v.label}
+          {VIEW_ICON[v.id]}{v.label}
         </button>
       ))}
     </div>
@@ -363,14 +364,20 @@ export function ReactQuestionReader({ slug, onOpen, onPractice }) {
         {q.blocks.map((b, i) => <ReactBlock key={i} b={b} onPractice={onPractice} />)}
       </div>
 
-      <div className="mt-10 flex items-center justify-between gap-3 border-t border-line pt-5">
-        {prev
-          ? <button onClick={() => onOpen(prev.slug)} className="max-w-[48%] text-left text-sm text-inksoft transition hover:text-ink">← {prev.title}</button>
-          : <span />}
-        {next
-          ? <button onClick={() => onOpen(next.slug)} className="max-w-[48%] text-right text-sm text-inksoft transition hover:text-ink">{next.title} →</button>
-          : <span />}
-      </div>
+      <nav aria-label="Pager" className="mt-10 flex items-stretch justify-between gap-3 border-t border-line pt-5">
+        {prev ? (
+          <button onClick={() => onOpen(prev.slug)} className="group/nav flex-1 rounded-lg border border-line bg-bg2 px-4 py-3 text-left transition hover:border-violet/40">
+            <div className="text-[11px] text-inkfaint">← Previous</div>
+            <div className="mt-0.5 text-[13px] text-violet transition group-hover/nav:text-ink">{prev.title}</div>
+          </button>
+        ) : <span className="flex-1" />}
+        {next ? (
+          <button onClick={() => onOpen(next.slug)} className="group/nav flex-1 rounded-lg border border-line bg-bg2 px-4 py-3 text-right transition hover:border-violet/40">
+            <div className="text-[11px] text-inkfaint">Next →</div>
+            <div className="mt-0.5 text-[13px] text-violet transition group-hover/nav:text-ink">{next.title}</div>
+          </button>
+        ) : <span className="flex-1" />}
+      </nav>
     </article>
   );
 }

@@ -538,6 +538,215 @@ async function run() {
     });
   }
 
+  // ---- AI Frontend track: hub + lessons (index + each) + questions (index + each) ----
+  const almod = await import('file://' + path.resolve('src/data/aiLessons.js'));
+  const aqmod = await import('file://' + path.resolve('src/data/aiQuestions.js'));
+  const aiParts = almod.aiTutorialParts;
+  const aiAuthoredLessons = almod.authoredAiLessons;
+  const aiThemes = aqmod.aiThemesWithQuestions();
+  const aiAuthoredQs = aqmod.authoredAiQuestions;
+  const isAiQAuthored = aqmod.isAiAuthored;
+  const isAiLessonAuthored = almod.isAiLessonAuthored;
+
+  // /ai hub (the role landing page)
+  pages.push({
+    out: 'ai/index.html',
+    title: 'AI Frontend Engineer — build AI-native interfaces',
+    description: 'Learn to build AI-powered products at production quality: streaming LLM responses, tool calling, agentic flows, conversation state, multimodal input and AI app architecture — with lessons, interview questions and hands-on UI drills.',
+    canonical: ORIGIN + '/ai',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'AI Frontend Engineer',
+      description: 'A track on building AI-native interfaces: LLM APIs, streaming, agentic UX, conversation state and architecture.',
+    },
+    body: shell('AI Frontend Engineer', '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <span>AI Frontend Engineer</span></nav>' +
+      '<h1>AI Frontend Engineer</h1>' +
+      '<p>An AI Frontend Engineer is a frontend engineer who specializes in building AI-powered products and experiences. The AI products you use every day — ChatGPT, Codex, Claude Code, n8n, Lovable — all involve a good degree of AI frontend engineering.</p>' +
+      '<p>This track builds on core frontend engineering (UI architecture, design systems, state management, routing, performance and accessibility) and adds the skills specific to AI apps: streaming LLM APIs, tool calling, structured outputs, agentic experiences, AI UX patterns, multimodal inputs, orchestration architecture and conversation state.</p>' +
+      '<ul>' +
+      '<li><a href="/ai/lessons">AI Frontend lessons</a> — ' + aiAuthoredLessons.length + ' chaptered lessons, from APIs to architecture.</li>' +
+      '<li><a href="/ai/questions">AI Frontend interview questions</a> — ' + aiAuthoredQs.length + ' deep-dive answers, grouped by theme.</li>' +
+      '</ul>'),
+  });
+
+  // /ai/lessons index
+  pages.push({
+    out: 'ai/lessons/index.html',
+    title: 'AI Frontend lessons — build AI-native interfaces',
+    description: 'A free, chaptered course on building AI-native interfaces: LLM APIs and streaming, conversation state, AI UX patterns, agentic flows, multimodal inputs and production architecture.',
+    canonical: ORIGIN + '/ai/lessons',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'AI Frontend lessons',
+      itemListElement: aiAuthoredLessons.map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: ORIGIN + '/ai/lessons/' + l.slug, name: l.title })),
+    },
+    body: shell('AI Frontend lessons', '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/ai">AI Frontend</a> › <span>Lessons</span></nav>' +
+      '<h1>Build AI-native interfaces</h1><p>A chaptered course on the frontend craft behind AI products. Each lesson is its own page.</p>' +
+      aiParts.map((part) => '<section><h2>' + esc(part.part) + '</h2>' +
+        part.chapters.map((c) => '<h3>' + esc(c.chapter) + '</h3><ul>' +
+          c.lessons.map((l) => isAiLessonAuthored(l)
+            ? '<li><a href="/ai/lessons/' + l.slug + '">' + esc(l.title) + '</a> — ' + esc(l.summary) + '</li>'
+            : '<li>' + esc(l.title) + ' — coming soon</li>').join('') + '</ul>').join('') +
+        '</section>').join('')),
+  });
+
+  for (let li = 0; li < aiAuthoredLessons.length; li++) {
+    const l = aiAuthoredLessons[li];
+    const prev = li > 0 ? aiAuthoredLessons[li - 1] : null;
+    const next = li < aiAuthoredLessons.length - 1 ? aiAuthoredLessons[li + 1] : null;
+    const nav = '<nav aria-label="Pager">' +
+      (prev ? '<a href="/ai/lessons/' + prev.slug + '">← ' + esc(prev.title) + '</a> ' : '') +
+      (next ? '<a href="/ai/lessons/' + next.slug + '">' + esc(next.title) + ' →</a>' : '') + '</nav>';
+    const body = shell(l.title, '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/ai">AI Frontend</a> › <a href="/ai/lessons">Lessons</a> › <span>' + esc(l.title) + '</span></nav>' +
+      '<article><h1>' + esc(l.title) + '</h1><p><em>' + esc(l.summary) + '</em></p>' + reactBlocksToHtml(l.blocks) + '</article>' + nav);
+    pages.push({
+      out: 'ai/lessons/' + l.slug + '/index.html',
+      title: l.title + ' · AI Frontend lessons',
+      description: l.summary,
+      canonical: ORIGIN + '/ai/lessons/' + l.slug,
+      ogType: 'article',
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: l.title,
+          description: l.summary,
+          datePublished: BUILD_DATE,
+          author: { '@type': 'Organization', name: SITE, url: ORIGIN + '/' },
+          publisher: { '@type': 'Organization', name: SITE, logo: { '@type': 'ImageObject', url: ORIGIN + '/logo-512.png' } },
+          mainEntityOfPage: ORIGIN + '/ai/lessons/' + l.slug,
+        },
+        breadcrumb([
+          { name: 'Home', url: ORIGIN + '/' },
+          { name: 'AI Frontend lessons', url: ORIGIN + '/ai/lessons' },
+          { name: l.title, url: ORIGIN + '/ai/lessons/' + l.slug },
+        ]),
+      ],
+      body,
+    });
+  }
+
+  // /ai/questions index
+  pages.push({
+    out: 'ai/questions/index.html',
+    title: 'AI Frontend interview questions',
+    description: 'In-depth answers to the questions teams ask when hiring AI frontend engineers — streaming, tool calling, cancellation, conversation state, agentic UX, artifact sandboxing and multimodal input.',
+    canonical: ORIGIN + '/ai/questions',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'AI Frontend interview questions',
+      itemListElement: aiAuthoredQs.map((q, i) => ({ '@type': 'ListItem', position: i + 1, url: ORIGIN + '/ai/questions/' + q.slug, name: q.title })),
+    },
+    body: shell('AI Frontend interview questions', '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/ai">AI Frontend</a> › <span>Interview questions</span></nav>' +
+      '<h1>AI Frontend interview questions</h1><p>In-depth, original answers. Each question is its own page.</p>' +
+      aiThemes.map((t) => '<section><h2>' + esc(t.title) + '</h2><ul>' +
+        t.questions.map((q) => isAiQAuthored(q)
+          ? '<li><a href="/ai/questions/' + q.slug + '">' + esc(q.title) + '</a> — ' + esc(q.tagline) + '</li>'
+          : '<li>' + esc(q.title) + ' — coming soon</li>').join('') +
+        '</ul></section>').join('')),
+  });
+
+  for (let qi = 0; qi < aiAuthoredQs.length; qi++) {
+    const q = aiAuthoredQs[qi];
+    const prev = qi > 0 ? aiAuthoredQs[qi - 1] : null;
+    const next = qi < aiAuthoredQs.length - 1 ? aiAuthoredQs[qi + 1] : null;
+    const nav = '<nav aria-label="Pager">' +
+      (prev ? '<a href="/ai/questions/' + prev.slug + '">← ' + esc(prev.title) + '</a> ' : '') +
+      (next ? '<a href="/ai/questions/' + next.slug + '">' + esc(next.title) + ' →</a>' : '') + '</nav>';
+    const body = shell(q.title, '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/ai">AI Frontend</a> › <a href="/ai/questions">Interview questions</a> › <span>' + esc(q.title) + '</span></nav>' +
+      '<article><h1>' + esc(q.title) + '</h1><p><em>' + esc(q.tagline) + '</em></p>' + reactBlocksToHtml(q.blocks) + '</article>' + nav);
+    pages.push({
+      out: 'ai/questions/' + q.slug + '/index.html',
+      title: q.title + ' · AI Frontend',
+      description: q.tagline,
+      canonical: ORIGIN + '/ai/questions/' + q.slug,
+      ogType: 'article',
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: q.title,
+          description: q.tagline,
+          datePublished: BUILD_DATE,
+          author: { '@type': 'Organization', name: SITE, url: ORIGIN + '/' },
+          publisher: { '@type': 'Organization', name: SITE, logo: { '@type': 'ImageObject', url: ORIGIN + '/logo-512.png' } },
+          mainEntityOfPage: ORIGIN + '/ai/questions/' + q.slug,
+        },
+        breadcrumb([
+          { name: 'Home', url: ORIGIN + '/' },
+          { name: 'AI Frontend interview questions', url: ORIGIN + '/ai/questions' },
+          { name: q.title, url: ORIGIN + '/ai/questions/' + q.slug },
+        ]),
+      ],
+      body,
+    });
+  }
+
+  // ---- JavaScript interview questions: index + every authored question ----
+  const jqmod = await import('file://' + path.resolve('src/data/jsQuestions.js'));
+  const jsThemes = jqmod.jsThemesWithQuestions();
+  const jsAuthoredQs = jqmod.authoredJsQuestions;
+  const isJsQAuthored = jqmod.isJsAuthored;
+
+  pages.push({
+    out: 'js/questions/index.html',
+    title: 'JavaScript interview questions',
+    description: 'In-depth answers to the JavaScript questions senior front-end interviews ask — types and coercion, closures and this, the event loop, prototypes, functional patterns and the engine.',
+    canonical: ORIGIN + '/js/questions',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'JavaScript interview questions',
+      itemListElement: jsAuthoredQs.map((q, i) => ({ '@type': 'ListItem', position: i + 1, url: ORIGIN + '/js/questions/' + q.slug, name: q.title })),
+    },
+    body: shell('JavaScript interview questions', '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lessons">Tutorials</a> › <span>JavaScript questions</span></nav>' +
+      '<h1>JavaScript interview questions</h1><p>In-depth, original answers. Each question is its own page.</p>' +
+      jsThemes.map((t) => '<section><h2>' + esc(t.title) + '</h2><ul>' +
+        t.questions.map((q) => isJsQAuthored(q)
+          ? '<li><a href="/js/questions/' + q.slug + '">' + esc(q.title) + '</a> — ' + esc(q.tagline) + '</li>'
+          : '<li>' + esc(q.title) + ' — coming soon</li>').join('') +
+        '</ul></section>').join('')),
+  });
+
+  for (let qi = 0; qi < jsAuthoredQs.length; qi++) {
+    const q = jsAuthoredQs[qi];
+    const prev = qi > 0 ? jsAuthoredQs[qi - 1] : null;
+    const next = qi < jsAuthoredQs.length - 1 ? jsAuthoredQs[qi + 1] : null;
+    const nav = '<nav aria-label="Pager">' +
+      (prev ? '<a href="/js/questions/' + prev.slug + '">← ' + esc(prev.title) + '</a> ' : '') +
+      (next ? '<a href="/js/questions/' + next.slug + '">' + esc(next.title) + ' →</a>' : '') + '</nav>';
+    const body = shell(q.title, '<nav aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/lessons">Tutorials</a> › <a href="/js/questions">JavaScript questions</a> › <span>' + esc(q.title) + '</span></nav>' +
+      '<article><h1>' + esc(q.title) + '</h1><p><em>' + esc(q.tagline) + '</em></p>' + reactBlocksToHtml(q.blocks) + '</article>' + nav);
+    pages.push({
+      out: 'js/questions/' + q.slug + '/index.html',
+      title: q.title + ' · JavaScript',
+      description: q.tagline,
+      canonical: ORIGIN + '/js/questions/' + q.slug,
+      ogType: 'article',
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: q.title,
+          description: q.tagline,
+          datePublished: BUILD_DATE,
+          author: { '@type': 'Organization', name: SITE, url: ORIGIN + '/' },
+          publisher: { '@type': 'Organization', name: SITE, logo: { '@type': 'ImageObject', url: ORIGIN + '/logo-512.png' } },
+          mainEntityOfPage: ORIGIN + '/js/questions/' + q.slug,
+        },
+        breadcrumb([
+          { name: 'Home', url: ORIGIN + '/' },
+          { name: 'JavaScript interview questions', url: ORIGIN + '/js/questions' },
+          { name: q.title, url: ORIGIN + '/js/questions/' + q.slug },
+        ]),
+      ],
+      body,
+    });
+  }
+
   let written = 0;
   for (const p of pages) {
     let headHtml = headTags({ title: p.title, description: p.description, canonical: p.canonical, jsonLd: p.jsonLd, ogType: p.ogType });

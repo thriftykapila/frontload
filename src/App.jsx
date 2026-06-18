@@ -30,6 +30,7 @@ const Plan = lazyWithRetry(() => import('./components/Plan.jsx'));
 const Companies = lazyWithRetry(() => import('./components/Companies.jsx'));
 const Articles = lazyWithRetry(() => import('./components/Articles.jsx'));
 const JsTutorial = lazyWithRetry(() => import('./components/learn/JsTutorial.jsx'));
+const AiHub = lazyWithRetry(() => import('./components/learn/AiHub.jsx'));
 const ContentLibrary = lazyWithRetry(() => import('./components/ContentLibrary.jsx'));
 const StaticPage = lazyWithRetry(() => import('./components/StaticPage.jsx'));
 
@@ -42,6 +43,18 @@ export default function App() {
   const [reactSlug, setReactSlug] = useState(null);
   const [reactLessonSlug, setReactLessonSlug] = useState(null);
   const [reactSection, setReactSection] = useState('lessons');
+  // Mirrors of the active practice mode / learn sub-mode, surfaced as the nav
+  // context chip. The sub-views remain the source of truth; we just observe the
+  // same events they react to.
+  const [practiceMode, setPracticeMode] = useState('coding');
+  const [learnMode, setLearnMode] = useState(() => {
+    try { const m = localStorage.getItem('ffm_learn_mode'); return ['advanced', 'roadmap', 'cheats'].includes(m) ? m : 'regular'; } catch { return 'regular'; }
+  });
+  const [aiSlug, setAiSlug] = useState(null);
+  const [aiLessonSlug, setAiLessonSlug] = useState(null);
+  const [aiSection, setAiSection] = useState('lessons');
+  const [jsQSlug, setJsQSlug] = useState(null);
+  const [jsSection, setJsSection] = useState('lessons');
   const [tutorialTab, setTutorialTab] = useState('js');
   const [libRoute, setLibRoute] = useState({ type: 'library' });
   const [moreOpen, setMoreOpen] = useState(false);
@@ -51,11 +64,15 @@ export default function App() {
   const apply = useCallback((t) => {
     if (!t) return;
     if (t.type === 'learn') { setView('learn'); setPending(t.anchor ? { anchor: t.anchor, nonce: Date.now() } : null); }
-    else if (t.type === 'practice') { setView('practice'); setPracticeIntent({ mode: t.mode, refId: t.refId, nonce: Date.now() }); }
+    else if (t.type === 'practice') { setView('practice'); setPracticeIntent({ mode: t.mode, refId: t.refId, nonce: Date.now() }); if (t.mode) setPracticeMode(t.mode); }
     else if (t.type === 'article') { setView('articles'); setArticleSlug(t.slug || null); }
-    else if (t.type === 'lesson') { setView('lessons'); setLessonSlug(t.slug || null); setReactSlug(null); setReactLessonSlug(null); setTutorialTab('js'); }
+    else if (t.type === 'lesson') { setView('lessons'); setLessonSlug(t.slug || null); setReactSlug(null); setReactLessonSlug(null); setAiSlug(null); setAiLessonSlug(null); setJsQSlug(null); setTutorialTab('js'); setJsSection('lessons'); }
+    else if (t.type === 'jsq') { setView('lessons'); setJsQSlug(t.slug || null); setLessonSlug(null); setReactSlug(null); setReactLessonSlug(null); setAiSlug(null); setAiLessonSlug(null); setTutorialTab('js'); setJsSection('questions'); }
     else if (t.type === 'reactq') { setView('lessons'); setReactSlug(t.slug || null); setLessonSlug(null); setReactLessonSlug(null); setTutorialTab('react'); setReactSection('questions'); }
     else if (t.type === 'reactlesson') { setView('lessons'); setReactLessonSlug(t.slug || null); setLessonSlug(null); setReactSlug(null); setTutorialTab('react'); setReactSection('lessons'); }
+    else if (t.type === 'aihub') { setView('aihub'); }
+    else if (t.type === 'aiq') { setView('lessons'); setAiSlug(t.slug || null); setLessonSlug(null); setReactSlug(null); setReactLessonSlug(null); setTutorialTab('ai'); setAiSection('questions'); }
+    else if (t.type === 'ailesson') { setView('lessons'); setAiLessonSlug(t.slug || null); setLessonSlug(null); setReactSlug(null); setReactLessonSlug(null); setTutorialTab('ai'); setAiSection('lessons'); }
     else if (t.type === 'library') { setView('library'); setLibRoute({ type: 'library' }); }
     else if (t.type === 'content') { setView('library'); setLibRoute({ type: 'content', prefix: t.prefix, slug: t.slug || null }); }
     else if (t.type === 'roadmap') { setView('learn'); window.dispatchEvent(new CustomEvent('ffm:learn-roadmap')); }
@@ -116,7 +133,7 @@ export default function App() {
 
   // announce navigation to screen readers (SPA route changes are otherwise silent)
   useEffect(() => {
-    const LABELS = { learn: 'Learn', dashboard: 'Dashboard', practice: 'Practice', browse: 'Browse questions', plan: 'Plan', companies: 'Company focus', resources: 'Resources', articles: 'Articles', lessons: 'Tutorials', library: 'Library', settings: 'Settings', about: 'About', contact: 'Contact', privacy: 'Privacy' };
+    const LABELS = { learn: 'Learn', dashboard: 'Dashboard', practice: 'Practice', browse: 'Browse questions', plan: 'Plan', companies: 'Company focus', resources: 'Resources', articles: 'Articles', lessons: 'Tutorials', aihub: 'AI Frontend Engineer', library: 'Library', settings: 'Settings', about: 'About', contact: 'Contact', privacy: 'Privacy' };
     const id = requestAnimationFrame(() => {
       if (view === 'articles' && articleSlug) return; // the article view announces its own title
       if (view === 'lessons' && lessonSlug) return; // the lesson view announces its own title
@@ -134,13 +151,27 @@ export default function App() {
     window.addEventListener('ffm:replay-onboarding', onReplay);
     const onNav = (e) => { if (e.detail) navigate(e.detail); };
     window.addEventListener('ffm:navigate', onNav);
+    // Mirror the practice/learn sub-selection for the nav context chip.
+    const onPracticeMode = (e) => { const m = e.detail && e.detail.mode; if (m) setPracticeMode(m); };
+    const onLearnMode = (e) => { const m = e.detail && e.detail.mode; if (m) setLearnMode(m); };
+    const onLearnRoadmap = () => setLearnMode('roadmap');
+    window.addEventListener('ffm:nav-practice', onPracticeMode);
+    window.addEventListener('ffm:learn-mode', onLearnMode);
+    window.addEventListener('ffm:learn-roadmap', onLearnRoadmap);
     const path = window.location.pathname.replace(/\/+$/, '');
     const clean = path === '' || path === '/' || path === '/learn';
     let t;
     if (clean && !hasOnboarded()) {
       t = setTimeout(() => setShowOnboarding(true), 400);
     }
-    return () => { window.removeEventListener('ffm:replay-onboarding', onReplay); window.removeEventListener('ffm:navigate', onNav); if (t) clearTimeout(t); };
+    return () => {
+      window.removeEventListener('ffm:replay-onboarding', onReplay);
+      window.removeEventListener('ffm:navigate', onNav);
+      window.removeEventListener('ffm:nav-practice', onPracticeMode);
+      window.removeEventListener('ffm:learn-mode', onLearnMode);
+      window.removeEventListener('ffm:learn-roadmap', onLearnRoadmap);
+      if (t) clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -165,7 +196,7 @@ export default function App() {
             Skip to content
           </a>
           <div className="flex min-h-full flex-col">
-            <AppBar view={view} onChange={onChangeView} />
+            <AppBar view={view} onChange={onChangeView} practiceMode={practiceMode} learnMode={learnMode} />
             <main id="main" className="flex-1 max-lg:pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
               <Suspense fallback={<ViewSkeleton />}>
               <div style={{ display: view === 'home' ? 'block' : 'none' }}>
@@ -216,15 +247,30 @@ export default function App() {
                     slug={lessonSlug}
                     reactSlug={reactSlug}
                     reactLessonSlug={reactLessonSlug}
+                    aiSlug={aiSlug}
+                    aiLessonSlug={aiLessonSlug}
+                    jsSlug={jsQSlug}
                     tab={tutorialTab}
                     reactSection={reactSection}
+                    aiSection={aiSection}
+                    jsSection={jsSection}
                     onOpenLesson={(sl) => navigate({ type: 'lesson', slug: sl })}
+                    onOpenJsQuestion={(sl) => navigate({ type: 'jsq', slug: sl })}
+                    onChangeJsSection={(sec) => navigate(sec === 'questions' ? { type: 'jsq', slug: null } : { type: 'lesson', slug: null })}
                     onOpenReactQuestion={(sl) => navigate({ type: 'reactq', slug: sl })}
                     onOpenReactLesson={(sl) => navigate({ type: 'reactlesson', slug: sl })}
-                    onChangeTab={(tb) => navigate(tb === 'react' ? { type: 'reactlesson', slug: null } : { type: 'lesson', slug: null })}
+                    onOpenAiQuestion={(sl) => navigate({ type: 'aiq', slug: sl })}
+                    onOpenAiLesson={(sl) => navigate({ type: 'ailesson', slug: sl })}
+                    onChangeTab={(tb) => navigate(tb === 'react' ? { type: 'reactlesson', slug: null } : tb === 'ai' ? { type: 'ailesson', slug: null } : { type: 'lesson', slug: null })}
                     onChangeReactSection={(sec) => navigate(sec === 'questions' ? { type: 'reactq', slug: null } : { type: 'reactlesson', slug: null })}
+                    onChangeAiSection={(sec) => navigate(sec === 'questions' ? { type: 'aiq', slug: null } : { type: 'ailesson', slug: null })}
                     onPractice={goToPractice}
                   />
+                </div>
+              )}
+              {view === 'aihub' && (
+                <div className="fade-in">
+                  <AiHub onNavigate={navigate} />
                 </div>
               )}
               {view === 'library' && (

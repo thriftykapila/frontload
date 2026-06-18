@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIMELINES, LEVELS, readProfile, saveProfile } from '../lib/profile.js';
-import { readSettings, writeSettings, applySettings, readTheme, DEFAULTS } from '../lib/settings.js';
+import { readSettings, writeSettings, applySettings, readTheme, DEFAULTS, ACCENTS } from '../lib/settings.js';
 import { companies } from '../data/companies.js';
 import { useProgress } from '../context/ProgressContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -145,6 +145,25 @@ export default function Settings({ onNavigate }) {
         <Field label="Theme">
           <Segmented options={[['dark', 'Dark'], ['light', 'Light']]} value={theme} onChange={setThemeTo} />
         </Field>
+        <Field label="Accent colour" hint="Re-skins the highlight colour across the app — works in both light and dark." stack>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {ACCENTS.map((a) => {
+              const on = (settings.accent || 'amber') === a.id;
+              return (
+                <button
+                  key={a.id}
+                  onClick={() => patchSettings({ accent: a.id })}
+                  aria-pressed={on}
+                  title={a.label}
+                  className={'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition ' + (on ? 'border-amber/60 bg-amber/15 text-amber' : 'border-line bg-bg3 text-inksoft hover:text-ink')}
+                >
+                  <span className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-inset ring-black/10" style={{ background: a.swatch }} aria-hidden="true" />
+                  {a.label}
+                </button>
+              );
+            })}
+          </div>
+        </Field>
         <Field label="Editor font size" hint={settings.editorFontSize + 'px'}>
           <Stepper value={settings.editorFontSize} min={11} max={20} onChange={(v) => patchSettings({ editorFontSize: v })} />
         </Field>
@@ -189,14 +208,14 @@ function Section({ title, desc, children }) {
   );
 }
 
-function Field({ label, hint, children }) {
+function Field({ label, hint, children, stack }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-line pt-4 first:border-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+    <div className={'flex flex-col gap-2 border-t border-line pt-4 first:border-0 first:pt-0 ' + (stack ? '' : 'sm:flex-row sm:items-center sm:justify-between')}>
       <div className="min-w-0">
         <div className="text-sm font-medium text-ink">{label}</div>
         {hint && <div className="text-xs text-inkfaint">{hint}</div>}
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className={stack ? '' : 'shrink-0'}>{children}</div>
     </div>
   );
 }

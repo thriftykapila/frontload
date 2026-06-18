@@ -3,6 +3,9 @@
 // Code strings intentionally avoid backticks / ${} so they nest safely here.
 
 import { uiChallengesMore } from './uiChallengesMore.js';
+import { aiUiChallenges } from './aiUiChallenges.js';
+import { aiUiChallengesMore } from './aiUiChallengesMore.js';
+import { uiChallengesNested } from './uiChallengesNested.js';
 const uiChallengesBase = [
   {
     id: 'stars',
@@ -594,4 +597,4 @@ const uiChallengesBase = [
   },
 ];
 
-export const uiChallenges = uiChallengesBase.concat(uiChallengesMore);
+export const uiChallenges = uiChallengesBase.concat(uiChallengesMore, aiUiChallenges, aiUiChallengesMore, uiChallengesNested);

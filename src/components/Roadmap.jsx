@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { phases, graph, allTopicIds } from '../data/roadmap.js';
 import { RoadmapViz, ROADMAP_VIZ } from './roadmap/RoadmapVisuals.jsx';
 import { reactThemesWithQuestions, isAuthored, authoredReactCount } from '../data/reactQuestions.js';
+import { aiThemesWithQuestions, isAiAuthored, authoredAiCount } from '../data/aiQuestions.js';
 import { TableOfContents } from './learn/JsTutorial.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useConfirm } from '../context/ConfirmContext.jsx';
@@ -214,12 +215,45 @@ export default function Roadmap({ onGoToPractice, onOpenGuide }) {
       {view === 'tutorial' && (
         <div>
           <div className="mb-4 inline-flex rounded-full border border-line bg-bg2 p-1">
-            {[['js', 'JavaScript'], ['react', 'React']].map(([id, label]) => (
+            {[['js', 'JavaScript'], ['react', 'React'], ['ai', 'AI Frontend']].map(([id, label]) => (
               <button key={id} onClick={() => setTutTab(id)} aria-pressed={tutTab === id}
                 className={'rounded-full px-4 py-1.5 text-sm font-medium transition ' + (tutTab === id ? 'bg-amber text-bg' : 'text-inksoft hover:text-ink')}>{label}</button>
             ))}
           </div>
-          {tutTab === 'react' ? (
+          {tutTab === 'ai' ? (
+            <div>
+              <p className="mb-4 max-w-2xl text-sm text-inksoft">AI Frontend interview questions — {authoredAiCount} answered in depth: streaming, tool calling, agentic flows, conversation state and architecture. Each is its own page you can bookmark and share.</p>
+              {aiThemesWithQuestions().map((theme, pi) => {
+                const acc = ['text-teal', 'text-violet', 'text-amber', 'text-green', 'text-rose'][pi % 5];
+                return (
+                  <section key={theme.id} className="mb-4">
+                    <div className="mb-1.5 flex items-center gap-3">
+                      <span className={'font-mono text-[11px] uppercase tracking-[0.12em] ' + acc}>{theme.title}</span>
+                      <span className="h-px flex-1 bg-line" />
+                    </div>
+                    <div className="grid gap-x-6 sm:grid-cols-2">
+                      {theme.questions.map((q) => {
+                        const live = isAiAuthored(q);
+                        return (
+                          <button key={q.slug} disabled={!live}
+                            onClick={() => live && window.dispatchEvent(new CustomEvent('ffm:navigate', { detail: { type: 'aiq', slug: q.slug } }))}
+                            className={'flex items-baseline justify-between gap-3 border-b border-dotted border-line py-1 text-left ' + (live ? 'group/l' : 'cursor-default opacity-55')}>
+                            <span className="flex items-baseline gap-2">
+                              <span className={'mt-0.5 h-2.5 w-[3px] shrink-0 ' + (live ? 'bg-teal' : 'bg-line')} />
+                              <span className={'text-[13px] ' + (live ? 'text-ink transition group-hover/l:text-amber' : 'text-inksoft')}>{q.title}</span>
+                            </span>
+                            {live ? <span className="shrink-0 font-mono text-[10px] text-inkfaint">{q.est}m</span> : <span className="shrink-0 font-mono text-[9px] uppercase tracking-wide text-inkfaint">soon</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+              <button onClick={() => window.dispatchEvent(new CustomEvent('ffm:navigate', { detail: { type: 'aihub' } }))}
+                className="mt-2 text-[12px] text-amber transition hover:underline">Open the AI Frontend track →</button>
+            </div>
+          ) : tutTab === 'react' ? (
             <div>
               <p className="mb-4 max-w-2xl text-sm text-inksoft">React interview questions — {authoredReactCount} answered in depth with diagrams and interactive demos, the rest on the way. Each is its own page you can bookmark and share.</p>
               {reactThemesWithQuestions().map((theme, pi) => {

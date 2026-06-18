@@ -5,6 +5,10 @@ import { highlight } from '../../lib/highlight.js';
 import RunnableExample from './RunnableExample.jsx';
 import { ReactQuestionsIndex, ReactQuestionReader } from './ReactQuestions.jsx';
 import { ReactLessonsIndex, ReactLessonReader } from './ReactLessons.jsx';
+import { AiQuestionsIndex, AiQuestionReader } from './AiQuestions.jsx';
+import { AiLessonsIndex, AiLessonReader } from './AiLessons.jsx';
+import { JsQuestionsIndex, JsQuestionReader } from './JsQuestions.jsx';
+import { VIEW_ICON } from './viewIcons.jsx';
 
 const MODE_LABEL = { coding: 'Coding drill', ui: 'UI build', css: 'CSS', debug: 'Debug', quiz: 'Quiz', output: 'Guess output' };
 
@@ -12,7 +16,7 @@ const MODE_LABEL = { coding: 'Coding drill', ui: 'UI build', css: 'CSS', debug: 
 // (interview questions, theory later). Readers (one lesson / one React question)
 // render on their own; index views carry the JavaScript|React tab bar. Lessons
 // and authored React questions are also prerendered as standalone indexable pages.
-export default function JsTutorial({ slug, reactSlug, reactLessonSlug, tab = 'js', reactSection = 'lessons', onOpenLesson, onOpenReactQuestion, onOpenReactLesson, onChangeTab, onChangeReactSection, onPractice }) {
+export default function JsTutorial({ slug, reactSlug, reactLessonSlug, aiSlug, aiLessonSlug, jsSlug, tab = 'js', reactSection = 'lessons', aiSection = 'lessons', jsSection = 'lessons', onOpenLesson, onOpenReactQuestion, onOpenReactLesson, onOpenAiQuestion, onOpenAiLesson, onOpenJsQuestion, onChangeTab, onChangeReactSection, onChangeAiSection, onChangeJsSection, onPractice }) {
   const lesson = slug ? lessonBySlug(slug) : null;
 
   useEffect(() => {
@@ -29,6 +33,15 @@ export default function JsTutorial({ slug, reactSlug, reactLessonSlug, tab = 'js
   if (tab === 'react' && reactSection === 'lessons' && reactLessonSlug) {
     return <ReactLessonReader slug={reactLessonSlug} onOpen={onOpenReactLesson} onPractice={onPractice} />;
   }
+  if (tab === 'ai' && aiSection === 'questions' && aiSlug) {
+    return <AiQuestionReader slug={aiSlug} onOpen={onOpenAiQuestion} onPractice={onPractice} />;
+  }
+  if (tab === 'ai' && aiSection === 'lessons' && aiLessonSlug) {
+    return <AiLessonReader slug={aiLessonSlug} onOpen={onOpenAiLesson} onPractice={onPractice} />;
+  }
+  if (tab === 'js' && jsSection === 'questions' && jsSlug) {
+    return <JsQuestionReader slug={jsSlug} onOpen={onOpenJsQuestion} onPractice={onPractice} />;
+  }
   if (slug && !lesson) {
     return (
       <div className="mx-auto max-w-reading px-4 py-16 text-center">
@@ -44,32 +57,62 @@ export default function JsTutorial({ slug, reactSlug, reactLessonSlug, tab = 'js
     <div>
       <div className="mx-auto max-w-wide px-4 pt-8 sm:px-6">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-inkfaint">Tutorials</p>
-        <div className="mt-3 inline-flex rounded-full border border-line bg-bg2 p-1">
-          {[['js', 'JavaScript'], ['react', 'React']].map(([id, label]) => (
-            <button
-              key={id}
-              onClick={() => onChangeTab && onChangeTab(id)}
-              aria-current={tab === id ? 'page' : undefined}
-              className={'rounded-full px-5 py-1.5 text-sm font-medium transition ' + (tab === id ? 'bg-amber text-bg' : 'text-inksoft hover:text-ink')}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        {tab === 'react' && (
-          <div className="mt-4 inline-flex rounded-lg border border-line bg-bg2 p-1">
-            {[['lessons', 'Lessons'], ['questions', 'Interview questions']].map(([id, label]) => (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex rounded-full border border-line bg-bg2 p-1">
+            {[['js', 'JavaScript'], ['react', 'React'], ['ai', 'AI Frontend']].map(([id, label]) => (
               <button
                 key={id}
-                onClick={() => onChangeReactSection && onChangeReactSection(id)}
-                aria-current={reactSection === id ? 'page' : undefined}
-                className={'rounded-md px-4 py-1.5 text-[13px] font-medium transition ' + (reactSection === id ? 'bg-violet/15 text-violet ring-1 ring-inset ring-violet/40' : 'text-inksoft hover:text-ink')}
+                onClick={() => onChangeTab && onChangeTab(id)}
+                aria-current={tab === id ? 'page' : undefined}
+                className={'rounded-full px-5 py-1.5 text-sm font-medium transition ' + (tab === id ? 'bg-amber text-bg' : 'text-inksoft hover:text-ink')}
               >
                 {label}
               </button>
             ))}
           </div>
-        )}
+          {tab === 'react' && (
+            <div className="inline-flex shrink-0 rounded-lg border border-line bg-bg2 p-0.5">
+              {[['lessons', 'Lessons'], ['questions', 'Interview questions']].map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => onChangeReactSection && onChangeReactSection(id)}
+                  aria-current={reactSection === id ? 'page' : undefined}
+                  className={'rounded-md px-3 py-1 text-[12px] font-medium transition ' + (reactSection === id ? 'bg-violet/15 text-violet ring-1 ring-inset ring-violet/40' : 'text-inksoft hover:text-ink')}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {tab === 'ai' && (
+            <div className="inline-flex shrink-0 rounded-lg border border-line bg-bg2 p-0.5">
+              {[['lessons', 'Lessons'], ['questions', 'Interview questions']].map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => onChangeAiSection && onChangeAiSection(id)}
+                  aria-current={aiSection === id ? 'page' : undefined}
+                  className={'rounded-md px-3 py-1 text-[12px] font-medium transition ' + (aiSection === id ? 'bg-teal/15 text-teal ring-1 ring-inset ring-teal/40' : 'text-inksoft hover:text-ink')}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {tab === 'js' && (
+            <div className="inline-flex shrink-0 rounded-lg border border-line bg-bg2 p-0.5">
+              {[['lessons', 'Lessons'], ['questions', 'Interview questions']].map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => onChangeJsSection && onChangeJsSection(id)}
+                  aria-current={jsSection === id ? 'page' : undefined}
+                  className={'rounded-md px-3 py-1 text-[12px] font-medium transition ' + (jsSection === id ? 'bg-amber/15 text-amber ring-1 ring-inset ring-amber/40' : 'text-inksoft hover:text-ink')}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       {tab === 'react'
         ? (
@@ -77,6 +120,20 @@ export default function JsTutorial({ slug, reactSlug, reactLessonSlug, tab = 'js
             {reactSection === 'questions'
               ? <ReactQuestionsIndex onOpen={onOpenReactQuestion} />
               : <ReactLessonsIndex onOpen={onOpenReactLesson} />}
+          </div>
+        )
+        : tab === 'ai'
+        ? (
+          <div className="mx-auto max-w-wide px-4 pb-14 pt-6 sm:px-6">
+            {aiSection === 'questions'
+              ? <AiQuestionsIndex onOpen={onOpenAiQuestion} />
+              : <AiLessonsIndex onOpen={onOpenAiLesson} />}
+          </div>
+        )
+        : tab === 'js' && jsSection === 'questions'
+        ? (
+          <div className="mx-auto max-w-wide px-4 pb-14 pt-6 sm:px-6">
+            <JsQuestionsIndex onOpen={onOpenJsQuestion} />
           </div>
         )
         : <TableOfContents onOpenLesson={onOpenLesson} />}
@@ -120,10 +177,10 @@ export function TableOfContents({ onOpenLesson, embedded }) {
           aria-controls="toc-panel"
           tabIndex={view === v.id ? 0 : -1}
           onClick={() => pick(v.id)}
-          className={'rounded-md px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider transition ' +
+          className={'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition ' +
             (view === v.id ? 'bg-amber/10 text-amber ring-1 ring-inset ring-amber/40' : 'text-inksoft hover:text-ink')}
         >
-          {v.label}
+          {VIEW_ICON[v.id]}{v.label}
         </button>
       ))}
     </div>

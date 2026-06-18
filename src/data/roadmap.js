@@ -283,6 +283,31 @@ export const phases = [
   },
 
   {
+    id: 'aifrontend',
+    title: 'AI Frontend Engineering',
+    weeks: 'Weeks 17–18 · specialization',
+    summary: 'A senior specialization: build AI-native interfaces — streaming, tool calling, agentic flows and conversation state — on top of the core frontend skills.',
+    chapters: [
+      {
+        id: 'ai-apis', title: 'Talking to LLM APIs', time: '4–5 days',
+        topics: [
+          { id: 'ai-streaming', t: 'Streaming & the messages model', p: ['Roles & multi-turn message arrays', 'SSE vs fetch() + ReadableStream + TextDecoder', 'Parsing token deltas as they arrive'], do: { mode: 'ui', ref: 'ai-stream-bubble' }, build: 'A message bubble that renders a mock token stream', detail: { why: 'Streaming is the defining UX of AI apps; consuming it correctly in the browser is the first skill.', pitfalls: ['Using EventSource (GET-only, no auth headers) for a POST request', 'Re-rendering the whole thread on every token'] } },
+          { id: 'ai-tools', t: 'Tool calling & structured output', p: ['The tool_use -> tool_result round-trip loop', 'JSON mode and validating the shape', 'Rendering tool steps to the user'], do: { mode: 'ui', ref: 'ai-tool-timeline' }, detail: { why: 'Tools turn a chat into an agent; the frontend orchestrates the loop and shows progress.', pitfalls: ['Trusting JSON mode to match your schema', 'Hiding tool steps so the user cannot tell what happened'] } },
+          { id: 'ai-cancel', t: 'Cancellation, retries & rate limits', p: ['AbortController + signal to stop a stream', 'Stop / regenerate affordances', 'Backoff and Retry-After on 429s'], do: { mode: 'ui', ref: 'ai-stop-regenerate' }, detail: { why: 'Real apps must let users stop, retry and survive rate limits gracefully.', pitfalls: ['No way to stop a runaway generation', 'Tight retry loops that worsen a 429'] } },
+        ],
+      },
+      {
+        id: 'ai-ux', title: 'State & AI UX', time: '4–5 days',
+        topics: [
+          { id: 'ai-state', t: 'Conversation & streaming state', p: ['Modeling messages (id, role, status)', 'Buffering tokens to avoid render thrash', 'Optimistic user message + assistant placeholder'], do: { mode: 'ui', ref: 'ai-chat-thread' }, build: 'A full chat thread with optimistic send and autoscroll', detail: { why: 'AI UIs live or die on responsive, correct state during streaming.', pitfalls: ['Stale closures dropping tokens', 'Autoscroll that fights the user'] } },
+          { id: 'ai-trust', t: 'Trust, safety & accessibility', p: ['Disclaimers, citations, feedback controls', 'aria-live for streaming content', 'Approval / human-in-the-loop for risky tools'], do: { mode: 'ui', ref: 'ai-approval-flow' }, detail: { why: 'Senior AI UX means making model output legible, accountable and accessible.', pitfalls: ['Streaming text invisible to screen readers', 'Running destructive tools with no confirmation'] } },
+          { id: 'ai-arch', t: 'Architecture & multimodal', p: ['Provider-agnostic message pipeline', 'Safely sandboxing model-generated artifacts', 'Image / file / audio attachment + previews'], do: { mode: 'ui', ref: 'ai-multimodal-composer' }, detail: { why: 'Production AI apps need reusable components, safe artifact rendering and multimodal input.', pitfalls: ['Injecting raw model HTML via innerHTML (XSS)', 'Putting provider API keys in the client'] } },
+        ],
+      },
+    ],
+  },
+
+  {
     id: 'capstone',
     title: 'Capstone & Interview Prep',
     weeks: 'Weeks 19+ · ongoing',
